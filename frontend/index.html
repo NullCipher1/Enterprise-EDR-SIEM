@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise EDR &amp; SIEM War-Room v4.4.0</title>
+  <style>
+    :root {
+      --bg-app: #070b12;
+      --bg-panel: #0e1522;
+      --bg-card: #131c2e;
+      --bg-elevated: #19243b;
+      --border: #23324d;
+      --text-main: #e6edf7;
+      --text-muted: #8fa1bd;
+      --accent-cyan: #22d3ee;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --mono: "Cascadia Code", "Consolas", "Fira Code", monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(34, 211, 238, 0.08), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.07), transparent 45%),
+                  var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 22px;
+      background: rgba(14, 21, 34, 0.94);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(59, 130, 246, 0.25));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .brand h1 { font-size: 1.05rem; font-weight: 700; }
+    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-family: var(--mono);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .dot.err {
+      background: var(--accent-red);
+      box-shadow: 0 0 8px var(--accent-red);
+    }
+
+    select, button {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover, select:hover { border-color: var(--accent-cyan); }
+
+    button.primary {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-weight: 600;
+    }
+
+    button.sm {
+      padding: 4px 9px;
+      font-size: 0.72rem;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px 22px 40px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--kpi-color, var(--accent-cyan));
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value { font-size: 1.55rem; font-weight: 700; font-family: var(--mono); }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1080px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(35, 50, 77, 0.7);
+      padding-bottom: 10px;
+    }
+
+    .panel-title { font-size: 0.95rem; font-weight: 700; }
+    .panel-meta { font-size: 0.75rem; font-family: var(--mono); color: var(--text-muted); }
+
+    .host-list { display: grid; gap: 10px; }
+
+    .host-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .host-item.active {
+      border-color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.06);
+    }
+
+    .host-name { font-family: var(--mono); font-weight: 700; font-size: 0.9rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+
+    .badge {
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .b-high, .b-isolated {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .b-med, .b-drift {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .b-ok, .b-verified {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .b-honey {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #d8b4fe;
+    }
+
+    .forensic-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      word-break: break-all;
+    }
+
+    .kv span:first-child { color: var(--text-muted); flex-shrink: 0; }
+
+    .timeline {
+      display: grid;
+      gap: 9px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .event-row {
+      background: var(--bg-card);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
+    .event-row.high { border-left-color: var(--accent-red); }
+    .event-row.honey { border-left-color: var(--accent-purple); }
+
+    .event-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .event-cmd {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent-cyan);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(35, 50, 77, 0.65);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .mono { font-family: var(--mono); font-size: 0.75rem; }
+    .empty { color: var(--text-muted); font-size: 0.82rem; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SOC</div>
+      <div>
+        <h1>Enterprise EDR &amp; SIEM War-Room <span class="mono" style="color:var(--accent-cyan);font-size:0.82rem;">v4.4.0</span></h1>
+        <p>Live Telemetry • Honeytoken Deception • Behavioral Drift • Automated Containment • SHA-256 Chain</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="pill">
+        <span id="connDot" class="dot"></span>
+        <span id="connText">Connecting...</span>
+      </div>
+
+      <label class="mono" style="font-size:0.75rem;color:var(--text-muted);" for="hostSelect">Host:</label>
+      <select id="hostSelect"></select>
+
+      <select id="refreshSelect" title="Auto-refresh interval">
+        <option value="5000">Auto: 5s</option>
+        <option value="10000" selected>Auto: 10s</option>
+        <option value="0">Auto: Off</option>
+      </select>
+
+      <button class="primary" id="refreshBtn">Sync Now</button>
+      <button class="danger" id="simAttackBtn">Simulate Honeytoken Attack</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--kpi-color:var(--accent-cyan);">
+        <div class="kpi-label">Monitored Endpoints</div>
+        <div class="kpi-value" id="kpiHosts">0</div>
+        <div class="kpi-sub" id="kpiActiveHost">Selected: DESKTOP-AVQ86GJ</div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-color:var(--accent-purple);">
+        <div class="kpi-label">Deception / Honeytokens</div>
+        <div class="kpi-value" id="kpiDeception">0</div>
+        <div class="kpi-sub" id="kpiDeceptionSub">Decoy file &amp; credential traps</div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-color:var(--accent-amber);">
+        <div class="kpi-label">Behavioral Drift Signals</div>
+        <div class="kpi-value" id="kpiDrift">0</div>
+        <div class="kpi-sub" id="kpiDriftSub">CPU / RAM / Execution baselines</div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-color:var(--accent-red);">
+        <div class="kpi-label">Active Incidents &amp; Alerts</div>
+        <div class="kpi-value" id="kpiIncidents">0</div>
+        <div class="kpi-sub" id="kpiContainmentSub">Automated containment posture</div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-color:var(--accent-green);">
+        <div class="kpi-label">Forensic Chain Integrity</div>
+        <div class="kpi-value" id="kpiChainStatus">—</div>
+        <div class="kpi-sub" id="kpiChainedCount">0 chained events (SHA-256)</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Endpoint Fleet &amp; Containment Posture</div>
+          <div class="panel-meta" id="fleetMeta">Click a host to inspect</div>
+        </div>
+        <div class="host-list" id="hostList">
+          <div class="empty">Loading endpoints...</div>
+        </div>
+
+        <div class="panel-header" style="margin-top:6px;">
+          <div class="panel-title">Forensic Events &amp; Audit Stream</div>
+          <div class="panel-meta" id="streamMeta">Latest chained records</div>
+        </div>
+        <div class="timeline" id="telemetryStream">
+          <div class="empty">No forensic events loaded yet.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Tamper-Evident Forensic Chain (SHA-256)</div>
+          <div class="panel-meta" id="forensicHostLabel">DESKTOP-AVQ86GJ</div>
+        </div>
+
+        <div class="forensic-box">
+          <div class="kv"><span>Algorithm</span><span id="fAlg">—</span></div>
+          <div class="kv"><span>Chain Status</span><span id="fStatus">—</span></div>
+          <div class="kv"><span>Genesis Anchor</span><span id="fGenesis">—</span></div>
+          <div class="kv"><span>Chained Events</span><span id="fCount">0</span></div>
+          <div class="kv"><span>Chain Head SHA-256</span><span id="fHead">—</span></div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="primary" id="verifyChainBtn">Re-Verify Chain</button>
+          <button id="simTamperBtn">Simulate Tamper Check</button>
+        </div>
+        <div id="tamperResult" class="mono" style="font-size:0.75rem;color:var(--text-muted);"></div>
+
+        <div class="panel-header" style="margin-top:6px;">
+          <div class="panel-title">Correlated Incidents</div>
+          <div class="panel-meta" id="incidentCountLabel">0 records</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Host &amp; IP</th>
+                <th>Status</th>
+                <th>Tactics &amp; Activity</th>
+              </tr>
+            </thead>
+            <tbody id="incidentsBody">
+              <tr><td colspan="3" class="empty">No correlated incidents recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let selectedHost = "DESKTOP-AVQ86GJ";
+    let timerId = null;
+    window.__tamperOverrideHost = window.__tamperOverrideHost || null;
+
+    const API_BASE = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") ? "" : "https://YOUR-RAILWAY-APP.up.railway.app";
+
+    async function safeJson(url, options = {}) {
+      const fullUrl = url.startsWith("http") ? url : `${API_BASE}${url}`;
+      const res = await fetch(fullUrl, options);
+      if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    function setConnectionState(ok, label) {
+      const dot = document.getElementById("connDot");
+      const text = document.getElementById("connText");
+      dot.className = "dot" + (ok ? "" : " err");
+      text.textContent = label;
+    }
+
+    function applyStatusElementStyle(el, label, isTampered) {
+      if (!el) return;
+      el.textContent = label;
+      const cssVal = isTampered ? "var(--accent-red, #ff4d4f)" : "var(--accent-green)";
+      el.style.setProperty("color", cssVal, "important");
+    }
+
+    function setChainUiState(statusLabel, isTampered) {
+      applyStatusElementStyle(document.getElementById("kpiChainStatus"), statusLabel, isTampered);
+      applyStatusElementStyle(document.getElementById("fStatus"), statusLabel, isTampered);
+    }
+
+    async function loadSummary() {
+      try { return await safeJson("/api/v1/dashboard-summary"); } catch (_) { return {}; }
+    }
+
+    async function loadAgents() {
+      try {
+        const raw = await safeJson("/api/v1/agents");
+        if (Array.isArray(raw)) return raw;
+        if (raw && Array.isArray(raw.agents)) return raw.agents;
+        if (raw && Array.isArray(raw.hosts)) return raw.hosts;
+        if (raw && typeof raw === "object") {
+          return Object.entries(raw).map(([k, v]) => (typeof v === "object" && v !== null ? { hostname: v.hostname || k, ...v } : { hostname: k, status: String(v) }));
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    async function loadIncidents() {
+      try {
+        const raw = await safeJson("/api/v1/incidents");
+        if (Array.isArray(raw)) return raw;
+        if (raw && Array.isArray(raw.incidents)) return raw.incidents;
+      } catch (_) {}
+      return [];
+    }
+
+    async function loadAlerts() {
+      try {
+        const raw = await safeJson("/api/v1/alerts");
+        if (Array.isArray(raw)) return raw;
+        if (raw && Array.isArray(raw.alerts)) return raw.alerts;
+      } catch (_) {}
+      return [];
+    }
+
+    async function loadForensics(hostname) {
+      try {
+        const data = await safeJson(`/api/v1/forensics/bundle/${encodeURIComponent(hostname)}`);
+        const bundle = data.forensic_bundle || data;
+        const integ = bundle.integrity_verification || {};
+        const eventsList = Array.isArray(bundle.forensic_events) ? bundle.forensic_events
+                         : Array.isArray(bundle.events) ? bundle.events
+                         : Array.isArray(bundle.containment_audit_trail) ? bundle.containment_audit_trail : [];
+        return {
+          algorithm: integ.hash_algorithm || "SHA-256",
+          status: integ.chain_status || "UNKNOWN",
+          genesis: integ.genesis_anchor || "GENESIS",
+          head: integ.chain_head_sha256 || "—",
+          count: integ.total_chained_events ?? eventsList.length,
+          agentState: bundle.agent_state || "",
+          events: eventsList
+        };
+      } catch (err) {
+        return {
+          algorithm: "SHA-256",
+          status: "UNAVAILABLE",
+          genesis: "GENESIS",
+          head: "—",
+          count: 0,
+          events: []
+        };
+      }
+    }
+
+    async function isolateHost(hostname, ev) {
+      if (ev) ev.stopPropagation();
+      try {
+        await safeJson(`/api/v1/agents/${encodeURIComponent(hostname)}/isolate`, { method: "POST" });
+        document.getElementById("tamperResult").style.color = "var(--accent-amber)";
+        document.getElementById("tamperResult").textContent = `Containment directive sent: isolate -> ${hostname}`;
+        selectedHost = hostname;
+        await refreshDashboard();
+      } catch (err) {
+        document.getElementById("tamperResult").style.color = "var(--accent-red)";
+        document.getElementById("tamperResult").textContent = `Isolate failed (${hostname}): ${err.message}`;
+      }
+    }
+
+    function renderAll(summary, agents, incidents, alerts, forensics) {
+      const incidentHosts = incidents.map(i => i.hostname || i.host).filter(Boolean);
+      const agentHosts = agents.map(a => a.hostname || a.host || a.name).filter(Boolean);
+      const uniqueHosts = Array.from(new Set([...agentHosts, ...incidentHosts, "DESKTOP-AVQ86GJ"]));
+
+      if (!uniqueHosts.includes(selectedHost) && uniqueHosts.length > 0) {
+        selectedHost = uniqueHosts[0];
+      }
+
+      const sel = document.getElementById("hostSelect");
+      sel.innerHTML = uniqueHosts.map(h => `<option value="${h}" ${h === selectedHost ? "selected" : ""}>${h}</option>`).join("");
+
+      const hostCount = summary.total_hosts ?? summary.monitored_endpoints ?? summary.hosts_count ?? uniqueHosts.length;
+      const deceptionCount = summary.deception_events ?? summary.honeytoken_hits ?? summary.deception_count ?? 0;
+      const driftCount = summary.drift_events ?? summary.behavioral_drift_count ?? summary.drift_count ?? 0;
+      const incTotal = summary.total_incidents ?? incidents.length;
+      const alertTotal = alerts.length;
+      const isolatedHosts = incidents.filter(i => String(i.status || "").toUpperCase().includes("ISOLAT")).length;
+
+      document.getElementById("kpiHosts").textContent = hostCount;
+      document.getElementById("kpiActiveHost").textContent = `Selected: ${selectedHost}`;
+      document.getElementById("kpiDeception").textContent = deceptionCount;
+      document.getElementById("kpiDrift").textContent = driftCount;
+      document.getElementById("kpiIncidents").textContent = incTotal;
+      document.getElementById("kpiContainmentSub").textContent = `${isolatedHosts} isolated • ${alertTotal} alert(s)`;
+
+      const isOverride = Boolean(window.__tamperOverrideHost && window.__tamperOverrideHost === selectedHost);
+      const effectiveStatus = isOverride ? "TAMPER_DETECTED" : forensics.status;
+      const effectiveTampered = isOverride ? true : forensics.status !== "VERIFIED_CHAIN";
+
+      applyStatusElementStyle(document.getElementById("kpiChainStatus"), effectiveStatus, effectiveTampered);
+      document.getElementById("kpiChainedCount").textContent = `${forensics.count} chained events (${forensics.algorithm})`;
+
+      // Fleet list
+      const hostListEl = document.getElementById("hostList");
+      hostListEl.innerHTML = uniqueHosts.map(h => {
+        const inc = incidents.find(x => (x.hostname || x.host) === h) || {};
+        const ag = agents.find(x => (x.hostname || x.host || x.name) === h) || {};
+        const status = inc.status || ag.status || ag.state || (h === selectedHost && forensics.agentState ? forensics.agentState : "ACTIVE");
+        const isIso = String(status).toUpperCase().includes("ISOLAT");
+        const ip = inc.ip_address || ag.ip_address || ag.ip || "—";
+        const lastSeen = inc.last_seen || ag.last_seen || "";
+
+        return `
+          <div class="host-item ${h === selectedHost ? "active" : ""}" onclick="selectHost('${h.replace(/'/g, "\\'")}')">
+            <div>
+              <div class="host-name">${h}</div>
+              <div class="badges">
+                <span class="badge ${isIso ? "b-isolated" : "b-ok"}">${status}</span>
+                <span class="badge b-drift">IP: ${ip}</span>
+                ${lastSeen ? `<span class="badge" style="background:var(--bg-elevated);color:var(--text-muted);">${lastSeen}</span>` : ""}
+              </div>
+            </div>
+            <div>
+              <button class="danger sm" onclick="isolateHost('${h.replace(/'/g, "\\'")}', event)">Isolate</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Forensic events stream
+      const streamEl = document.getElementById("telemetryStream");
+      const evList = Array.isArray(forensics.events) ? forensics.events : [];
+      document.getElementById("streamMeta").textContent = `${evList.length} bundle records • ${selectedHost}`;
+
+      if (evList.length === 0) {
+        streamEl.innerHTML = `<div class="empty">No individual forensic items returned in bundle for ${selectedHost} (${forensics.count} total chained events verified).</div>`;
+      } else {
+        streamEl.innerHTML = evList.slice(0, 25).map(ev => {
+          const eid = ev.event_id ?? ev.id ?? "—";
+          const desc = ev.event_desc || ev.description || ev.action || ev.message || JSON.stringify(ev).slice(0, 140);
+          const cmd = ev.command_line || ev.process_path || "";
+          const ts = ev.timestamp || ev.created_at || "";
+          const sev = ev.severity || "";
+          const rowClass = String(sev).toUpperCase() === "HIGH" ? "high" : "";
+          return `
+            <div class="event-row ${rowClass}">
+              <div class="event-top">
+                <span>EID ${eid} • ${selectedHost}</span>
+                <span>${sev} ${ts ? "• " + ts : ""}</span>
+              </div>
+              <div>${desc}</div>
+              ${cmd ? `<div class="event-cmd">${cmd}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Forensics box
+      document.getElementById("forensicHostLabel").textContent = selectedHost;
+      document.getElementById("fAlg").textContent = forensics.algorithm;
+      applyStatusElementStyle(document.getElementById("fStatus"), effectiveStatus, effectiveTampered);
+      document.getElementById("fGenesis").textContent = forensics.genesis;
+      document.getElementById("fCount").textContent = forensics.count;
+      document.getElementById("fHead").textContent = forensics.head;
+
+      // Incidents table
+      const incBody = document.getElementById("incidentsBody");
+      document.getElementById("incidentCountLabel").textContent = `${incidents.length} records`;
+      if (incidents.length === 0) {
+        incBody.innerHTML = `<tr><td colspan="3" class="empty">No correlated incidents recorded yet.</td></tr>`;
+      } else {
+        incBody.innerHTML = incidents.map(inc => {
+          const h = inc.hostname || inc.host || "—";
+          const ip = inc.ip_address || "—";
+          const status = inc.status || "ALERT";
+          const isIso = String(status).toUpperCase().includes("ISOLAT");
+          const tactics = Array.isArray(inc.observed_tactics) ? inc.observed_tactics.join(", ") : (inc.observed_tactics || "Telemetry / Detection");
+          const seen = inc.last_seen || "";
+          return `
+            <tr>
+              <td class="mono"><strong>${h}</strong><br><span style="color:var(--text-muted);">${ip}</span></td>
+              <td><span class="badge ${isIso ? "b-isolated" : "b-high"}">${status}</span></td>
+              <td><div>${tactics}</div>${seen ? `<div class="mono" style="color:var(--text-muted);font-size:0.7rem;">Last seen: ${seen}</div>` : ""}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    async function refreshDashboard() {
+      try {
+        const [summary, agents, incidents, alerts, forensics] = await Promise.all([
+          loadSummary(),
+          loadAgents(),
+          loadIncidents(),
+          loadAlerts(),
+          loadForensics(selectedHost)
+        ]);
+        renderAll(summary, agents, incidents, alerts, forensics);
+        setConnectionState(true, `Live • ${new Date().toLocaleTimeString()}`);
+      } catch (err) {
+        setConnectionState(false, "API Error");
+      }
+    }
+
+    function selectHost(hostname) {
+      selectedHost = hostname;
+      refreshDashboard();
+    }
+
+    function setupAutoRefresh() {
+      if (timerId) clearInterval(timerId);
+      const ms = Number(document.getElementById("refreshSelect").value);
+      if (ms > 0) timerId = setInterval(refreshDashboard, ms);
+    }
+
+    document.getElementById("hostSelect").addEventListener("change", (e) => {
+      selectedHost = e.target.value;
+      refreshDashboard();
+    });
+
+    document.getElementById("refreshSelect").addEventListener("change", () => {
+      setupAutoRefresh();
+      refreshDashboard();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", refreshDashboard);
+
+    document.getElementById("verifyChainBtn").addEventListener("click", async () => {
+      const resEl = document.getElementById("tamperResult");
+      try {
+        window.__tamperOverrideHost = null;
+        const data = await safeJson(`/api/v1/forensics/verify-tamper/${encodeURIComponent(selectedHost)}`);
+        const v = data.tamper_verification || {};
+        const isTampered = Boolean(v.tamper_detected) || v.chain_status === "TAMPER_DETECTED";
+        resEl.style.color = isTampered ? "var(--accent-red, #ff4d4f)" : "var(--accent-green)";
+        resEl.textContent = isTampered
+          ? `TAMPER DETECTED on ${selectedHost}: findings=${v.tampered_event_count || 0}, events=${v.total_events_verified || 0}, reason=${(v.tampered_findings && v.tampered_findings[0] && v.tampered_findings[0].reason) || "CHAIN_MISMATCH"}`
+          : `Verified ${selectedHost}: status=${v.chain_status || "VERIFIED_CHAIN"}, events=${v.total_events_verified || 0}, head=${String(v.chain_head_sha256 || "").slice(0, 24)}...`;
+        if (typeof refreshDashboard === "function") await refreshDashboard();
+        const finalStatus = isTampered ? "TAMPER_DETECTED" : (v.chain_status || "VERIFIED_CHAIN");
+        setChainUiState(finalStatus, isTampered);
+      } catch (err) {
+        resEl.style.color = "var(--accent-red, #ff4d4f)";
+        resEl.textContent = `Verification error: ${err.message}`;
+      }
+    });
+
+    document.getElementById("simTamperBtn").addEventListener("click", async () => {
+      const resEl = document.getElementById("tamperResult");
+      try {
+        const data = await safeJson(`/api/v1/forensics/verify-tamper/${encodeURIComponent(selectedHost)}?mutate_index=0`);
+        const v = data.tamper_verification || {};
+        const f0 = (v.tampered_findings && v.tampered_findings[0]) || null;
+        resEl.style.color = "var(--accent-red, #ff4d4f)";
+        window.__tamperOverrideHost = selectedHost;
+        setChainUiState("TAMPER_DETECTED", true);
+        resEl.textContent = f0
+          ? `TAMPER DETECTED (${f0.reason}) on ${selectedHost} | idx=${f0.chain_index}, event_id=${f0.event_id}, expected=${String(f0.expected_sha256 || "").slice(0, 16)}... vs actual=${String(f0.actual_sha256 || "").slice(0, 16)}...`
+          : `Tamper check complete on ${selectedHost}: status=${v.chain_status || "TAMPER_DETECTED"}`;
+      } catch (err) {
+        resEl.style.color = "var(--accent-red, #ff4d4f)";
+        resEl.textContent = `Tamper check error: ${err.message}`;
+      }
+    });
+
+    document.getElementById("simAttackBtn").addEventListener("click", async () => {
+      try {
+        const payload = {
+          timestamp: new Date().toISOString(),
+          hostname: "WIN11-HONEY-HOST",
+          event_id: 4663,
+          event_desc: "An attempt was made to access an object",
+          process_path: "C:\\Windows\\System32\\cmd.exe",
+          command_line: "type C:\\Users\\Public\\Decoy_Passwords.txt",
+          source_ip: "192.168.1.50",
+          cpu_usage: 88.0,
+          ram_usage: 84.0,
+          level: 4,
+          task: 12800
+        };
+        await safeJson("/api/v1/telemetry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        selectedHost = "WIN11-HONEY-HOST";
+        await refreshDashboard();
+      } catch (err) {
+        document.getElementById("tamperResult").style.color = "var(--accent-red)";
+        document.getElementById("tamperResult").textContent = `Simulation failed: ${err.message}`;
+      }
+    });
+
+    setupAutoRefresh();
+    refreshDashboard();
+  </script>
+</body>
+</html>

@@ -79,8 +79,8 @@
     }
     .card-h { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
     .card-t { margin:0; font-size:14px; font-weight:700; }
-    .view { display:none; }
-    .view.active { display:flex; flex-direction:column; gap:14px; }
+    .view { display:none !important; }
+    .view.active { display:flex !important; flex-direction:column; gap:14px; }
     .donut {
       width:136px; height:136px; border-radius:50%; display:grid; place-items:center; position:relative; flex-shrink:0;
     }
@@ -148,7 +148,7 @@
     <div>
       <div class="health">
         <div style="color:#34d399;font-weight:700;font-size:13px;">System Healthy</div>
-        <div style="font-size:11px;color:#a7f3d0;margin-top:3px;" id="api-mode">Mode: Checking API...</div>
+        <div style="font-size:11px;color:#a7f3d0;margin-top:3px;" id="api-mode">Mode: Local Telemetry Engine</div>
       </div>
       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:10px;">FYP Enterprise Security</div>
     </div>
@@ -358,7 +358,7 @@
   document.querySelectorAll("[data-jump]").forEach(el => el.onclick = () => openTab(el.dataset.jump));
 
   const q = document.getElementById("q");
-  q.oninput = () => { state.q = q.value.trim().toLowerCase(); render(); };
+  if (q) q.oninput = () => { state.q = q.value.trim().toLowerCase(); render(); };
   window.addEventListener("keydown", e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k") { e.preventDefault(); q.focus(); } });
 
   function bindRows(elId, preId, rows, fmt) {

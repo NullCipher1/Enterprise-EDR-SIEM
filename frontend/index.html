@@ -120,33 +120,7 @@
     }
     .tbl-wrap { max-height: 220px; overflow: auto; }
 
-  
-</style>
-<style id="soc-definitive-style">
-  html, body { margin: 0; padding: 0 0 120px 0; overflow-x: hidden; }
-  .app { display: flex; flex-direction: row; align-items: stretch; min-height: 100vh; }
-  .side {
-    position: sticky; top: 0; height: 100vh; width: 252px; flex-shrink: 0;
-    overflow-y: auto; z-index: 20;
-  }
-  .main { flex: 1 1 auto; min-width: 0; padding: 16px 20px 120px 20px; }
-  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-  .view { display: none !important; }
-  .view.active { display: flex !important; flex-direction: column; gap: 14px; }
-  .card { min-width: 0; width: 100%; }
-  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-  .tbl-wrap { max-height: 240px; overflow: auto; }
-  @media (max-width: 1180px) {
-    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid3, .grid2 { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 900px) {
-    .app { flex-direction: column; }
-    .side { position: static; height: auto; width: 100%; }
-  }
-</style>
+  </style>
 </head>
 <body>
 <div class="app">
@@ -561,51 +535,6 @@
   renderTrend('24h');
   render();
   syncApi();
-})();
-</script>
-
-
-
-<script id="soc-definitive-router">
-(function(){
-  function getViews() {
-    return Array.from(document.querySelectorAll("section.view[id^='view-']"));
-  }
-  function activate(tab) {
-    const views = getViews();
-    if (!views.length) return;
-    const target = views.some(v => v.id === "view-" + tab) ? tab : "overview";
-
-    document.querySelectorAll("#nav button[data-tab]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.tab === target);
-    });
-    views.forEach(v => {
-      const match = v.id === "view-" + target;
-      v.classList.toggle("active", match);
-      v.style.setProperty("display", match ? "flex" : "none", "important");
-    });
-    window.scrollTo(0, 0);
-  }
-
-  document.addEventListener("click", function(e){
-    const btn = e.target.closest("#nav button[data-tab], [data-jump]");
-    if (!btn) return;
-    const tab = btn.dataset.tab || btn.dataset.jump;
-    if (!tab) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    activate(tab);
-  }, true);
-
-  function init() {
-    const activeBtn = document.querySelector("#nav button[data-tab].active");
-    activate(activeBtn ? activeBtn.dataset.tab : "overview");
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
 })();
 </script>
 </body>

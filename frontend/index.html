@@ -521,15 +521,26 @@
 
   async function syncApi() {
     const badge = document.getElementById("api-mode");
-    if (!API) { badge.textContent = "Mode: Local Telemetry Engine"; return; }
+    if (!API) {
+      if (badge) badge.textContent = "Mode: Local Telemetry Engine";
+      return;
+    }
     try {
-      const r = await fetch(`${API}/api/events`, { signal:AbortSignal.timeout(2500) });
-      if (!r.ok) throw new Error();
+      const r = await fetch(`${API}/api/events`, { signal: AbortSignal.timeout(2500) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
       const data = await r.json();
-      if (Array.isArray(data) && data.length) state.events = data.slice(0,25).concat(state.events);
-      badge.textContent = "Mode: Railway API Live";
-      render();
-    } catch { badge.textContent = "Mode: Fallback (API offline)"; }
+      if (Array.isArray(data) && data.length) {
+        const seen = new Set(state.events.map(e => `${e.time}|${e.host}|${e.signal}`));
+        const fresh = data.slice(0, 25).filter(e => !seen.has(`${e.time}|${e.host}|${e.signal}`));
+        if (fresh.length) state.events = fresh.concat(state.events).slice(0, 60);
+      }
+      if (badge) badge.textContent = "Mode: Railway API Live";
+      if (typeof render === "function") {
+        try { render(); } catch (err) { console.error("syncApi render error:", err); }
+      }
+    } catch {
+      if (badge) badge.textContent = "Mode: Fallback (API offline)";
+    }
   }
   document.getElementById("sync-btn").onclick = syncApi;
 

@@ -533,9 +533,10 @@
   }
   document.getElementById("sync-btn").onclick = syncApi;
 
-  document.getElementById("clock").textContent = new Date().toLocaleString();
-  renderTrend('24h');
-  render();
+  const clockEl = document.getElementById("clock");
+  if (clockEl) clockEl.textContent = new Date().toLocaleString();
+  if (typeof renderTrend === "function") renderTrend('24h');
+  try { render(); } catch (err) { console.error("render() failed:", err); }
   syncApi();
 })();
 </script>

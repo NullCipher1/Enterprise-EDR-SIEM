@@ -106,6 +106,20 @@
       border:1px solid rgba(148,163,184,0.18); color:#7dd3fc; font-size:12px;
       white-space:pre-wrap; overflow-wrap:anywhere; max-height:420px; overflow:auto;
     }
+  
+    .trend-box { position: relative; }
+    .trend-tip {
+      position: absolute; top: 6px; left: 10px; z-index: 5; pointer-events: none;
+      background: rgba(5, 12, 25, 0.94); border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px; padding: 6px 9px; font-size: 11px; color: #e6f0ff;
+      display: none; white-space: nowrap;
+    }
+    .trend-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted); margin-top: 6px; gap: 8px; flex-wrap: wrap;
+    }
+    .tbl-wrap { max-height: 220px; overflow: auto; }
+
   </style>
 </head>
 <body>
@@ -176,8 +190,21 @@
             </div>
           </div>
         </div>
-        <div class="card">
+        <div class="card trend-box">
           <div class="card-h"><h2 class="card-t">Telemetry Trend</h2><div id="ranges" style="display:flex;gap:4px;"><button class="btn" data-r="1h">1h</button><button class="btn active" data-r="24h">24h</button><button class="btn" data-r="7d">7d</button></div></div>
+          <div class="trend-tip" id="trend-tip"></div>
+          <svg id="trend" viewBox="0 0 420 165" style="width:100%;height:165px;">
+            <g id="trend-grid" stroke="rgba(148,163,184,0.12)" stroke-width="1"></g>
+            <path id="trend-a" fill="rgba(56,189,248,0.22)"></path>
+            <polyline id="trend-l" fill="none" stroke="#38bdf8" stroke-width="2.5"></polyline>
+            <polyline id="trend-th" fill="none" stroke="#ef4444" stroke-width="1.8"></polyline>
+            <g id="trend-dots"></g>
+          </svg>
+          <div class="trend-meta">
+            <span id="trend-summary">● Events &nbsp; <span style="color:#f87171;">● Alerts</span></span>
+            <span id="trend-peak">Hover/click a bucket</span>
+          </div>
+        </div>
           <svg id="trend" viewBox="0 0 420 165" style="width:100%;height:165px;">
             <path id="trend-a" fill="rgba(56,189,248,0.22)"></path>
             <polyline id="trend-l" fill="none" stroke="#38bdf8" stroke-width="2.5"></polyline>
@@ -340,12 +367,69 @@
     if (list[0]) pre.textContent = JSON.stringify(list[0],null,2);
   }
 
-  function renderTrend(pts=[125,95,112,72,88,48,78]) {
-    const xs=[25,85,145,205,265,325,395];
-    const line = pts.map((y,i)=>`${xs[i]},${y}`).join(" ");
-    document.getElementById("trend-l").setAttribute("points", line);
-    document.getElementById("trend-a").setAttribute("d", `M25,155 L${line.replace(/ /g," L")} L395,155 Z`);
+  const TREND_DATA = {
+    "1h":  { labels:["-50m","-40m","-30m","-20m","-10m","-5m","Now"], ev:[4100,4520,4390,5180,4910,5640,5320], th:[11,14,12,18,16,22,19], score:"95.4%", win:"Last 1h" },
+    "24h": { labels:["00:00","04:00","08:00","12:00","16:00","20:00","Now"], ev:[11200,14800,13400,17900,16100,21400,18920], th:[42,58,49,76,68,95,84], score:"94.7%", win:"Last 24h" },
+    "7d":  { labels:["Mon","Tue","Wed","Thu","Fri","Sat","Now"], ev:[78000,84200,91500,88900,104300,112400,106800], th:[210,245,230,290,312,355,330], score:"93.9%", win:"Last 7d" }
+  };
+  let activeRange = "24h";
+  let trendSpike = 0;
+
+  function renderTrend(rangeKey) {
+    activeRange = rangeKey || activeRange;
+    const d = TREND_DATA[activeRange] || TREND_DATA["24h"];
+    const xs = [26, 88, 150, 212, 274, 336, 396];
+    const evVals = d.ev.map((v, i) => i === d.ev.length - 1 ? v + trendSpike * 1450 : v);
+    const thVals = d.th.map((v, i) => i === d.th.length - 1 ? v + trendSpike * 18 : v);
+    const maxV = Math.max(...evVals, 1);
+    const toY = v => 146 - (v / maxV) * 116;
+
+    const grid = document.getElementById("trend-grid");
+    if (grid) {
+      grid.innerHTML = [30, 68, 108, 146].map(y => `<line x1="22" y1="${y}" x2="402" y2="${y}"/>`).join("");
+    }
+
+    const pts = evVals.map((v, i) => `${xs[i]},${toY(v).toFixed(1)}`);
+    const thPts = thVals.map((v, i) => `${xs[i]},${toY(v).toFixed(1)}`);
+    document.getElementById("trend-l").setAttribute("points", pts.join(" "));
+    document.getElementById("trend-th").setAttribute("points", thPts.join(" "));
+    document.getElementById("trend-a").setAttribute("d", `M26,148 L${pts.join(" L")} L396,148 Z`);
+
+    const tip = document.getElementById("trend-tip");
+    const dots = document.getElementById("trend-dots");
+    if (dots) {
+      dots.innerHTML = evVals.map((v, i) => {
+        const cy = toY(v).toFixed(1);
+        const ty = toY(thVals[i]).toFixed(1);
+        return `
+          <circle cx="${xs[i]}" cy="${cy}" r="4.5" fill="#38bdf8" stroke="#081224" stroke-width="1.5" style="cursor:pointer;" data-i="${i}"/>
+          <circle cx="${xs[i]}" cy="${ty}" r="3" fill="#ef4444" style="pointer-events:none;"/>
+        `;
+      }).join("");
+      dots.querySelectorAll("circle[data-i]").forEach(c => {
+        const show = () => {
+          const i = Number(c.dataset.i);
+          if (!tip) return;
+          tip.style.display = "block";
+          tip.textContent = `${d.labels[i]} · Events: ${evVals[i].toLocaleString()} · Alerts: ${thVals[i]}`;
+        };
+        c.onmouseenter = show;
+        c.onclick = show;
+      });
+    }
+
+    const peak = Math.max(...evVals);
+    document.getElementById("trend-peak").textContent = `Peak: ${peak.toLocaleString()}`;
+    const scoreEl = document.getElementById("score-v");
+    if (scoreEl) scoreEl.textContent = d.score;
+    const winEl = document.getElementById("win-lbl");
+    if (winEl) winEl.textContent = d.win;
   }
+
+  document.querySelectorAll("#ranges button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#ranges button").forEach(x => x.classList.toggle("active", x === b));
+    renderTrend(b.dataset.r);
+  });
   document.querySelectorAll("#ranges button").forEach(b => b.onclick = () => {
     document.querySelectorAll("#ranges button").forEach(x=>x.classList.toggle("active",x===b));
     const map = {"1h":[118,104,96,88,82,74,69],"24h":[125,95,112,72,88,48,78],"7d":[142,126,110,92,76,62,51]};
@@ -412,7 +496,7 @@
 
   document.getElementById("sim-honey").onclick = () => {
     const t = state.honeytokens[0];
-    t.hits += 1; t.status = "TRIGGERED";
+    t.hits += 1; t.status = "TRIGGERED"; trendSpike += 1; renderTrend(activeRange);
     state.alerts += 1;
     state.events.unshift({ time:new Date().toTimeString().slice(0,8), eid:"11", host:"WIN11-HONEY-HOST", signal:`Honeytoken accessed: ${t.name}`, state:"CRIT" });
     render();
@@ -448,7 +532,7 @@
   document.getElementById("sync-btn").onclick = syncApi;
 
   document.getElementById("clock").textContent = new Date().toLocaleString();
-  renderTrend();
+  renderTrend('24h');
   render();
   syncApi();
 })();

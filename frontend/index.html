@@ -120,7 +120,39 @@
     }
     .tbl-wrap { max-height: 220px; overflow: auto; }
 
-  </style>
+  
+/* FIX_SOC_LAYOUT_START */
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.main {
+  padding-bottom: 140px !important;
+}
+.grid2 > .card,
+.grid3 > .card {
+  align-self: start;
+}
+.tbl-wrap {
+  max-height: 240px;
+  overflow: auto;
+}
+#drift-json,
+pre {
+  max-height: 260px;
+  overflow: auto;
+}
+@media (max-width: 900px) {
+  .side {
+    position: static;
+    height: auto;
+  }
+}
+/* FIX_SOC_LAYOUT_END */
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -537,5 +569,25 @@
   syncApi();
 })();
 </script>
+
+<script id="fix-soc-layout-js">
+(function(){
+  // Hide any duplicate/empty JSON cards inside overview or stray bottom blocks
+  document.querySelectorAll(".view:not(.active)").forEach(v => {
+    v.style.display = "none";
+  });
+  // Ensure active view stays clean and aligned at top
+  const activeNav = document.querySelector("#nav button.active");
+  if (activeNav && activeNav.dataset.tab) {
+    const tab = activeNav.dataset.tab;
+    document.querySelectorAll(".view").forEach(v => {
+      const on = v.id === "view-" + tab;
+      v.classList.toggle("active", on);
+      v.style.display = on ? "flex" : "none";
+    });
+  }
+})();
+</script>
+
 </body>
 </html>

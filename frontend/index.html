@@ -152,6 +152,26 @@ pre {
 }
 /* FIX_SOC_LAYOUT_END */
 
+
+/* CLEAN_SOC_TABS_START */
+.view { display: none !important; }
+.view.active { display: flex !important; flex-direction: column; gap: 14px; }
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.main {
+  padding-bottom: 140px !important;
+}
+.card-h { flex-wrap: wrap; }
+.card-t { min-width: 0; }
+@media (max-width: 900px) {
+  .side { position: static; height: auto; }
+}
+/* CLEAN_SOC_TABS_END */
+
 </style>
 </head>
 <body>
@@ -570,22 +590,39 @@ pre {
 })();
 </script>
 
-<script id="fix-soc-layout-js">
+
+<script id="clean-soc-tabs-js">
 (function(){
-  // Hide any duplicate/empty JSON cards inside overview or stray bottom blocks
-  document.querySelectorAll(".view:not(.active)").forEach(v => {
-    v.style.display = "none";
-  });
-  // Ensure active view stays clean and aligned at top
-  const activeNav = document.querySelector("#nav button.active");
-  if (activeNav && activeNav.dataset.tab) {
-    const tab = activeNav.dataset.tab;
-    document.querySelectorAll(".view").forEach(v => {
-      const on = v.id === "view-" + tab;
-      v.classList.toggle("active", on);
-      v.style.display = on ? "flex" : "none";
+  function syncTabs(tabName) {
+    const navButtons = Array.from(document.querySelectorAll("#nav button[data-tab]"));
+    const views = Array.from(document.querySelectorAll(".view[id^='view-']"));
+    if (!views.length) return;
+
+    let target = tabName;
+    if (!target) {
+      const activeBtn = navButtons.find(b => b.classList.contains("active"));
+      target = activeBtn ? activeBtn.dataset.tab : "overview";
+    }
+    if (!document.getElementById("view-" + target)) target = "overview";
+
+    navButtons.forEach(b => b.classList.toggle("active", b.dataset.tab === target));
+    views.forEach(v => {
+      const isMatch = v.id === "view-" + target;
+      v.classList.toggle("active", isMatch);
+      v.style.removeProperty("display");
     });
   }
+
+  document.querySelectorAll("#nav button[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => setTimeout(() => syncTabs(btn.dataset.tab), 0));
+  });
+
+  document.querySelectorAll("[data-jump]").forEach(el => {
+    el.addEventListener("click", () => setTimeout(() => syncTabs(el.dataset.jump), 0));
+  });
+
+  window.addEventListener("DOMContentLoaded", () => syncTabs());
+  setTimeout(() => syncTabs(), 50);
 })();
 </script>
 

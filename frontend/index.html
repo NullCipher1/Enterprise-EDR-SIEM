@@ -122,6 +122,84 @@
 
   
 </style>
+<style id="soc-master-reset">
+  html, body {
+    margin: 0 !important;
+    padding: 0 0 140px 0 !important;
+    overflow-x: hidden !important;
+  }
+  .app {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    min-height: 100vh !important;
+  }
+  .side {
+    position: sticky !important;
+    top: 0 !important;
+    height: 100vh !important;
+    width: 252px !important;
+    flex-shrink: 0 !important;
+    overflow-y: auto !important;
+  }
+  .main {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 16px 20px 140px 20px !important;
+  }
+  .kpis {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .grid3 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1.15fr) !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+  .grid2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    align-items: start !important;
+  }
+  .view {
+    display: none !important;
+  }
+  .view.active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  .card {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .card-h {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .tbl-wrap {
+    max-height: 240px !important;
+    overflow: auto !important;
+  }
+  @media (max-width: 1180px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .grid3, .grid2 { grid-template-columns: minmax(0, 1fr) !important; }
+  }
+  @media (max-width: 900px) {
+    .app { flex-direction: column !important; }
+    .side {
+      position: static !important;
+      height: auto !important;
+      width: 100% !important;
+    }
+  }
+</style>
 </head>
 <body>
 <div class="app">
@@ -541,85 +619,42 @@
 
 
 
-<!-- FINAL_SOC_FIX_START -->
-<style id="final-soc-fix-css">
-  .app { align-items: flex-start; }
-  .side {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
-  }
-  .main {
-    flex: 1;
-    min-width: 0;
-    padding-bottom: 140px !important;
-  }
-  .kpis {
-    display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-  }
-  .grid3 {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 14px !important;
-    align-items: stretch;
-  }
-  .grid2 {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 14px !important;
-    align-items: start;
-  }
-  @media (max-width: 1180px) {
-    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-    .grid3, .grid2 { grid-template-columns: 1fr !important; }
-  }
-  @media (max-width: 900px) {
-    .side { position: static; height: auto; width: 100%; }
-    .app { flex-direction: column; }
-  }
-  .view { display: none !important; }
-  .view.active { display: flex !important; flex-direction: column; gap: 14px; }
-  .card { min-width: 0; }
-  .tbl-wrap { max-height: 240px; overflow: auto; }
-</style>
-<script id="final-soc-fix-js">
+<script id="soc-master-tabs">
 (function(){
-  function activateTab(tabName) {
-    const navBtns = Array.from(document.querySelectorAll("#nav button[data-tab]"));
+  function switchTab(name) {
+    const btns = Array.from(document.querySelectorAll("#nav button[data-tab]"));
     const views = Array.from(document.querySelectorAll(".view[id^='view-']"));
     if (!views.length) return;
+    const target = views.some(v => v.id === "view-" + name) ? name : "overview";
 
-    let target = tabName || "overview";
-    if (!document.getElementById("view-" + target)) target = "overview";
-
-    navBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === target));
+    btns.forEach(b => b.classList.toggle("active", b.dataset.tab === target));
     views.forEach(v => {
-      const match = v.id === "view-" + target;
-      v.classList.toggle("active", match);
-      v.style.setProperty("display", match ? "flex" : "none", "important");
+      const active = v.id === "view-" + target;
+      v.classList.toggle("active", active);
+      v.style.display = active ? "flex" : "none";
     });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   document.addEventListener("click", function(e) {
     const navBtn = e.target.closest("#nav button[data-tab]");
     if (navBtn) {
-      activateTab(navBtn.dataset.tab);
+      e.preventDefault();
+      switchTab(navBtn.dataset.tab);
       return;
     }
     const jumpEl = e.target.closest("[data-jump]");
     if (jumpEl) {
-      activateTab(jumpEl.dataset.jump);
+      e.preventDefault();
+      switchTab(jumpEl.dataset.jump);
     }
   }, true);
 
-  const currentActive = document.querySelector("#nav button[data-tab].active");
-  activateTab(currentActive ? currentActive.dataset.tab : "overview");
+  window.addEventListener("DOMContentLoaded", () => {
+    const cur = document.querySelector("#nav button[data-tab].active");
+    switchTab(cur ? cur.dataset.tab : "overview");
+  });
 })();
 </script>
-<!-- FINAL_SOC_FIX_END -->
-
 </body>
 </html>

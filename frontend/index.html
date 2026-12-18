@@ -285,10 +285,20 @@
       {host:"WIN11-DEMO-HOST",metric:"Outbound DNS Entropy",baseline:"2.1",current:"4.6",delta:"+119%"}
     ],
     events:[
-      {time:"01:10:02",eid:"1",host:"DESKTOP-AVQ86GJ",signal:"powershell.exe -enc SQBFAFgA",state:"HIGH"},
-      {time:"01:08:40",eid:"10",host:"WIN11-DEMO-HOST",signal:"LSASS GrantedAccess 0x1010",state:"CRIT"},
-      {time:"01:05:19",eid:"23",host:"WIN11-HONEY-HOST",signal:"FileDeleteArchived stage1.ps1",state:"MED"}
-    ],
+  { time:"01:10:02", eid:"1",     host:"DESKTOP-AVQ86GJ", signal:"powershell.exe -nop -w hidden -enc SQBFAFgA", state:"HIGH" },
+  { time:"01:09:40", eid:"2",     host:"DESKTOP-AVQ86GJ", signal:"attrib.exe CreationUtcTime modified", state:"MED" },
+  { time:"01:08:40", eid:"3",     host:"WIN11-DEMO-HOST", signal:"msedge.exe 185.220.101.4:443 outbound", state:"MED" },
+  { time:"01:07:55", eid:"5",     host:"DESKTOP-AVQ86GJ", signal:"mimikatz.exe process terminated (ExitCode 0x1)", state:"HIGH" },
+  { time:"01:07:10", eid:"7",     host:"DESKTOP-AVQ86GJ", signal:"rundll32.exe loaded amsi.dll", state:"LOW" },
+  { time:"01:06:30", eid:"8",     host:"SERVER-01",       signal:"svchost.exe CreateRemoteThread -> explorer.exe", state:"CRIT" },
+  { time:"01:05:50", eid:"10",    host:"WIN11-DEMO-HOST", signal:"lsass_dump.exe GrantedAccess 0x1010", state:"CRIT" },
+  { time:"01:05:19", eid:"11",    host:"WIN11-HONEY-HOST",signal:"WINWORD.EXE created decoy_creds.kdbx", state:"HIGH" },
+  { time:"01:04:45", eid:"12-14", host:"DESKTOP-AVQ86GJ", signal:"reg.exe HKLM\...\Run\Updater", state:"HIGH" },
+  { time:"01:04:12", eid:"17-18", host:"WIN11-DEMO-HOST", signal:"rundll32.exe PipeConnected \\.\pipe\msagent", state:"CRIT" },
+  { time:"01:03:38", eid:"22",    host:"LAPTOP-023",      signal:"curl.exe DNS c2-beacon.example-check.net", state:"HIGH" },
+  { time:"01:03:05", eid:"23",    host:"WIN11-HONEY-HOST",signal:"cmd.exe FileDeleteArchived stage1.ps1", state:"HIGH" },
+  { time:"01:02:20", eid:"25",    host:"SERVER-01",       signal:"dllhost.exe ProcessTampering hollowing", state:"CRIT" }
+],
     lineage:[
       {id:"CHAIN-1",tree:"winword.exe (4112) -> explorer.exe (1024) -> powershell.exe (8840) -> rundll32.exe (9316)"},
       {id:"CHAIN-2",tree:"services.exe (688) -> svchost.exe (1492) -> dllhost.exe (7720)"}
@@ -361,7 +371,7 @@
       `<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><b>${h.host}</b> <span style="color:var(--muted);">(${h.ip})</span></div><span class="tag ${h.isolated?"t-iso":"t-ok"}">${h.isolated?"ISOLATED":"ONLINE"}</span></div>`
     ).join("");
 
-    document.getElementById("stream-tbody").innerHTML = state.events.slice(0,5).map(e =>
+    document.getElementById("stream-tbody").innerHTML = state.events.slice(0,6).map(e =>
       `<tr><td>${e.time}</td><td>${e.host}</td><td>[EID ${e.eid}] ${e.signal}</td><td><b>${e.state}</b></td></tr>`
     ).join("");
 
@@ -388,7 +398,7 @@
     bindRows("honey-list","honey-json",state.honeytokens,x=>`<b>${x.id}</b> ${x.name} <span style="color:var(--muted);">(${x.path})</span> — <b>${x.hits} hits</b>`);
     bindRows("drift-list","drift-json",state.drift,x=>`<b>${x.host}</b> · ${x.metric} — <span style="color:#fca5a5;">${x.delta}</span>`);
 
-    const eids = ["ALL","1","10","23"];
+    const eids = ["ALL","1","2","3","5","7","8","10","11","12-14","17-18","22","23","25"];
     document.getElementById("eid-filters").innerHTML = eids.map(k=>`<button class="btn ${state.eid===k?"active":""}" data-e="${k}">${k}</button>`).join("");
     document.querySelectorAll("#eid-filters button").forEach(b=>b.onclick=()=>{state.eid=b.dataset.e;render();});
     const evList = state.events.filter(e=>state.eid==="ALL"||e.eid===state.eid);

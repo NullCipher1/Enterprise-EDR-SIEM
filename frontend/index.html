@@ -1,1070 +1,432 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise EDR &amp; SIEM War-Room v4.4.0</title>
-  <style>
-    :root {
-      --bg-app: #070b12;
-      --bg-panel: #0e1522;
-      --bg-card: #131c2e;
-      --bg-elevated: #19243b;
-      --border: #23324d;
-      --text-main: #e6edf7;
-      --text-muted: #8fa1bd;
-      --accent-cyan: #22d3ee;
-      --accent-blue: #3b82f6;
-      --accent-green: #10b981;
-      --accent-amber: #f59e0b;
-      --accent-red: #ef4444;
-      --accent-purple: #a855f7;
-      --mono: "Cascadia Code", "Consolas", "Fira Code", monospace;
-      --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: radial-gradient(circle at top right, rgba(34, 211, 238, 0.08), transparent 40%),
-                  radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.07), transparent 45%),
-                  var(--bg-app);
-      color: var(--text-main);
-      font-family: var(--sans);
-      min-height: 100vh;
-      line-height: 1.45;
-    }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 14px 22px;
-      background: rgba(14, 21, 34, 0.94);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(10px);
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(59, 130, 246, 0.25));
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      display: grid;
-      place-items: center;
-      font-family: var(--mono);
-      font-weight: 700;
-      color: var(--accent-cyan);
-    }
-
-    .brand h1 { font-size: 1.05rem; font-weight: 700; }
-    .brand p { font-size: 0.78rem; color: var(--text-muted); }
-
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-family: var(--mono);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-green);
-      box-shadow: 0 0 8px var(--accent-green);
-    }
-
-    .dot.err {
-      background: var(--accent-red);
-      box-shadow: 0 0 8px var(--accent-red);
-    }
-
-    select, button {
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    button:hover, select:hover { border-color: var(--accent-cyan); }
-
-    button.primary {
-      background: rgba(34, 211, 238, 0.14);
-      border-color: rgba(34, 211, 238, 0.5);
-      color: var(--accent-cyan);
-      font-weight: 600;
-    }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
-      font-weight: 600;
-    }
-
-    button.sm {
-      padding: 4px 9px;
-      font-size: 0.72rem;
-    }
-
-    .container {
-      max-width: 1480px;
-      margin: 0 auto;
-      padding: 20px 22px 40px;
-      display: grid;
-      gap: 18px;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-    }
-
-    .kpi-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px 16px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .kpi-card::after {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 3px;
-      background: var(--kpi-color, var(--accent-cyan));
-    }
-
-    .kpi-label {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .kpi-value { font-size: 1.55rem; font-weight: 700; font-family: var(--mono); }
-    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 18px;
-    }
-
-    @media (max-width: 1080px) { .main-grid { grid-template-columns: 1fr; } }
-
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border-bottom: 1px solid rgba(35, 50, 77, 0.7);
-      padding-bottom: 10px;
-    }
-
-    .panel-title { font-size: 0.95rem; font-weight: 700; }
-    .panel-meta { font-size: 0.75rem; font-family: var(--mono); color: var(--text-muted); }
-
-    .host-list { display: grid; gap: 10px; }
-
-    .host-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-    }
-
-    .host-item.active {
-      border-color: var(--accent-cyan);
-      background: rgba(34, 211, 238, 0.06);
-    }
-
-    .host-name { font-family: var(--mono); font-weight: 700; font-size: 0.9rem; }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
-
-    .badge {
-      font-size: 0.7rem;
-      font-family: var(--mono);
-      padding: 2px 8px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-    }
-
-    .b-high, .b-isolated {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-
-    .b-med, .b-drift {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
-    }
-
-    .b-ok, .b-verified {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-    }
-
-    .b-honey {
-      background: rgba(168, 85, 247, 0.18);
-      border-color: rgba(168, 85, 247, 0.5);
-      color: #d8b4fe;
-    }
-
-    .forensic-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      display: grid;
-      gap: 8px;
-    }
-
-    .kv {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      word-break: break-all;
-    }
-
-    .kv span:first-child { color: var(--text-muted); flex-shrink: 0; }
-
-    .timeline {
-      display: grid;
-      gap: 9px;
-      max-height: 360px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .event-row {
-      background: var(--bg-card);
-      border-left: 3px solid var(--accent-blue);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-    }
-
-    .event-row.high { border-left-color: var(--accent-red); }
-    .event-row.honey { border-left-color: var(--accent-purple); }
-
-    .event-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .event-cmd {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--accent-cyan);
-      margin-top: 4px;
-      word-break: break-all;
-    }
-
-    .table-wrap { overflow-x: auto; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-
-    th, td {
-      text-align: left;
-      padding: 9px 10px;
-      border-bottom: 1px solid rgba(35, 50, 77, 0.65);
-      vertical-align: top;
-    }
-
-    th {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      font-family: var(--mono);
-    }
-
-    .mono { font-family: var(--mono); font-size: 0.75rem; }
-    .empty { color: var(--text-muted); font-size: 0.82rem; padding: 12px 0; }
-  </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enterprise EDR &amp; SIEM — Neon SOC</title>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">SOC</div>
-      <div>
-        <h1>Enterprise EDR &amp; SIEM War-Room <span class="mono" style="color:var(--accent-cyan);font-size:0.82rem;">v4.4.0</span></h1>
-        <p>Live Telemetry • Honeytoken Deception • Behavioral Drift • Automated Containment • SHA-256 Chain</p>
+
+<!-- NEON_SOC_DASHBOARD_START -->
+<style id="neon-soc-style">
+  :root {
+    --bg-canvas: #040914;
+    --bg-panel: #081224;
+    --bg-panel-2: #0b1830;
+    --line: rgba(56, 189, 248, 0.22);
+    --text: #e6f0ff;
+    --muted: #8fa6c7;
+    --cyan: #22d3ee;
+    --blue: #3b82f6;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 18% 10%, #0b1f44 0%, var(--bg-canvas) 55%);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  .ns-wrap { display: flex; min-height: 100vh; width: 100%; }
+  .ns-side {
+    width: 245px; flex-shrink: 0;
+    background: linear-gradient(180deg, #061022 0%, #040914 100%);
+    border-right: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .ns-logo { display: flex; align-items: center; gap: 10px; padding: 4px 6px 18px; }
+  .ns-logo-badge {
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(59,130,246,0.28));
+    border: 1px solid rgba(34,211,238,0.5); color: #67e8f9; font-weight: 800; font-size: 13px;
+  }
+  .ns-logo h1 { margin: 0; font-size: 15px; line-height: 1.15; font-weight: 800; }
+  .ns-logo p { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
+  .ns-nav { display: flex; flex-direction: column; gap: 4px; }
+  .ns-link {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 10px 12px; border-radius: 10px; border: 1px solid transparent;
+    background: transparent; color: #b8c9e3; font-size: 13px; font-weight: 500;
+    text-align: left; cursor: pointer;
+  }
+  .ns-link:hover { background: rgba(59, 130, 246, 0.12); color: #fff; }
+  .ns-link.active {
+    background: linear-gradient(90deg, rgba(37,99,235,0.45), rgba(14,165,233,0.18));
+    border-color: rgba(96,165,250,0.45); color: #fff; font-weight: 600;
+  }
+  .ns-health {
+    margin-top: 16px; padding: 14px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(16,185,129,0.14), rgba(6,24,38,0.9));
+    border: 1px solid rgba(16,185,129,0.45); text-align: center;
+  }
+  .ns-health-t { font-size: 13px; font-weight: 700; color: #34d399; margin-top: 6px; }
+  .ns-health-s { font-size: 11px; color: #a7f3d0; opacity: 0.85; margin-top: 4px; }
+  .ns-ver { margin-top: 14px; font-size: 11px; color: #64748b; text-align: center; }
+
+  .ns-main { flex: 1; min-width: 0; padding: 16px 20px 44px; display: flex; flex-direction: column; gap: 16px; }
+  .ns-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: rgba(8, 18, 36, 0.85); border: 1px solid rgba(148,163,184,0.15);
+    border-radius: 14px; padding: 10px 14px;
+  }
+  .ns-search {
+    flex: 1; min-width: 240px; max-width: 480px;
+    background: #060e1d; border: 1px solid rgba(148,163,184,0.22);
+    border-radius: 10px; padding: 9px 12px; color: var(--text); font-size: 13px;
+  }
+  .ns-top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); }
+  .ns-live { display: inline-flex; align-items: center; gap: 6px; color: #34d399; font-weight: 600; }
+  .ns-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981; }
+  .ns-user {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px;
+    border-radius: 999px; background: #0d1d38; border: 1px solid rgba(148,163,184,0.2); color: #fff;
+  }
+  .ns-avatar {
+    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    background: #2563eb; font-size: 11px; font-weight: 700;
+  }
+
+  .ns-kpis { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 14px; }
+  @media (max-width: 1100px) { .ns-kpis { grid-template-columns: repeat(2, 1fr); } }
+  .ns-kpi {
+    position: relative; overflow: hidden; border-radius: 15px; padding: 16px;
+    background: linear-gradient(145deg, var(--bg-panel-2), var(--bg-panel));
+    border: 1px solid rgba(148,163,184,0.18);
+  }
+  .ns-kpi.c-blue { border-color: rgba(59,130,246,0.45); box-shadow: inset 0 -24px 36px rgba(37,99,235,0.14); }
+  .ns-kpi.c-red { border-color: rgba(239,68,68,0.45); box-shadow: inset 0 -24px 36px rgba(220,38,38,0.14); }
+  .ns-kpi.c-green { border-color: rgba(16,185,129,0.45); box-shadow: inset 0 -24px 36px rgba(16,185,129,0.14); }
+  .ns-kpi.c-purple { border-color: rgba(168,85,247,0.45); box-shadow: inset 0 -24px 36px rgba(147,51,234,0.14); }
+  .ns-kpi-head { display: flex; align-items: center; gap: 12px; }
+  .ns-kpi-ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; background: rgba(255,255,255,0.06); }
+  .ns-kpi-lbl { font-size: 12px; color: var(--muted); }
+  .ns-kpi-row { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+  .ns-kpi-val { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ns-delta-up { font-size: 12px; color: #34d399; font-weight: 600; }
+  .ns-delta-dn { font-size: 12px; color: #f87171; font-weight: 600; }
+
+  .ns-mid { display: grid; grid-template-columns: 1.05fr 1.25fr 1.15fr; gap: 14px; }
+  @media (max-width: 1200px) { .ns-mid { grid-template-columns: 1fr; } }
+  .ns-card {
+    background: linear-gradient(180deg, rgba(11,24,48,0.92), rgba(7,15,30,0.96));
+    border: 1px solid rgba(148,163,184,0.16); border-radius: 16px; padding: 16px; min-width: 0;
+  }
+  .ns-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .ns-card-t { font-size: 14px; font-weight: 700; margin: 0; }
+  .ns-pill-btn {
+    padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.25);
+    background: #071124; color: var(--text); font-size: 11px; cursor: pointer;
+  }
+  .ns-pill-btn.active { background: #2563eb; border-color: #60a5fa; }
+
+  .ns-donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .ns-donut {
+    width: 148px; height: 148px; border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(#10b981 0 94.7%, #f59e0b 94.7% 97.8%, #ef4444 97.8% 100%);
+    position: relative; flex-shrink: 0;
+  }
+  .ns-donut::after {
+    content: ""; width: 112px; height: 112px; border-radius: 50%; background: #081326;
+  }
+  .ns-donut-txt { position: absolute; z-index: 2; text-align: center; }
+  .ns-donut-val { font-size: 23px; font-weight: 800; color: #34d399; }
+  .ns-donut-lbl { font-size: 11px; color: var(--muted); }
+  .ns-legend { display: flex; flex-direction: column; gap: 9px; flex: 1; min-width: 130px; font-size: 12px; }
+  .ns-leg-row { display: flex; justify-content: space-between; align-items: center; }
+  .ns-banner {
+    margin-top: 14px; padding: 11px 13px; border-radius: 12px;
+    background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.28);
+    font-size: 12px;
+  }
+
+  .ns-bot { display: grid; grid-template-columns: 1.05fr 1fr 1.25fr; gap: 14px; }
+  @media (max-width: 1200px) { .ns-bot { grid-template-columns: 1fr; } }
+  .ns-threat-row { margin-bottom: 11px; font-size: 12px; }
+  .ns-threat-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .ns-bar { height: 6px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
+  .ns-bar > i { display: block; height: 100%; border-radius: 999px; }
+
+  .ns-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .ns-table th { text-align: left; color: var(--muted); font-weight: 600; padding: 0 6px 8px; border-bottom: 1px solid rgba(148,163,184,0.16); }
+  .ns-table td { padding: 8px 6px; border-bottom: 1px solid rgba(148,163,184,0.09); overflow-wrap: anywhere; }
+  .ns-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  }
+  .b-high { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+  .b-med { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+  .b-low { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.45); }
+  .b-inv { background: rgba(245,158,11,0.22); color: #fde68a; }
+  .b-blk { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+  .b-qua { background: rgba(139,92,246,0.24); color: #ddd6fe; }
+  .b-mon { background: rgba(59,130,246,0.24); color: #bfdbfe; }
+
+  .ns-subview { display: none; }
+  .ns-subview.active { display: block; }
+  .ns-grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+  @media (max-width: 980px) { .ns-grid2 { grid-template-columns: 1fr; } }
+  .ns-pre {
+    margin: 0; padding: 12px; border-radius: 10px; background: #050c19;
+    border: 1px solid rgba(148,163,184,0.18); color: #7dd3fc; font-size: 12px;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+</style>
+
+<div class="ns-wrap" id="ns-app">
+  <aside class="ns-side">
+    <div>
+      <div class="ns-logo">
+        <div class="ns-logo-badge">SOC</div>
+        <div>
+          <h1>Enterprise<br/>EDR &amp; SIEM</h1>
+          <p>Detect · Analyze · Respond</p>
+        </div>
       </div>
+      <nav class="ns-nav" id="ns-nav">
+        <button type="button" class="ns-link active" data-tab="overview">Overview</button>
+        <button type="button" class="ns-link" data-tab="threats">Threats &amp; Sigma</button>
+        <button type="button" class="ns-link" data-tab="endpoints">Endpoints &amp; Lineage</button>
+        <button type="button" class="ns-link" data-tab="events">Events &amp; EIDs</button>
+        <button type="button" class="ns-link" data-tab="analytics">Blind-Spot Audit</button>
+        <button type="button" class="ns-link" data-tab="reports">SHA-256 Reports</button>
+      </nav>
     </div>
-
-    <div class="controls">
-      <div class="pill">
-        <span id="connDot" class="dot"></span>
-        <span id="connText">Connecting...</span>
+    <div>
+      <div class="ns-health">
+        <div style="font-size:22px;color:#34d399;">🛡️</div>
+        <div class="ns-health-t">System Healthy</div>
+        <div class="ns-health-s">All services are running normally</div>
       </div>
-
-      <label class="mono" style="font-size:0.75rem;color:var(--text-muted);" for="hostSelect">Host:</label>
-      <select id="hostSelect"></select>
-
-      <select id="refreshSelect" title="Auto-refresh interval">
-        <option value="5000">Auto: 5s</option>
-        <option value="10000" selected>Auto: 10s</option>
-        <option value="0">Auto: Off</option>
-      </select>
-
-      <button class="primary" id="refreshBtn">Sync Now</button>
-      <button class="danger" id="simAttackBtn">Simulate Honeytoken Attack</button>
+      <div class="ns-ver">v4.4.0 | FYP Project<br/>Enterprise Security Platform</div>
     </div>
-  </header>
+  </aside>
 
-  <main class="container">
-    <section class="kpi-grid">
-      <div class="kpi-card" style="--kpi-color:var(--accent-cyan);">
-        <div class="kpi-label">Monitored Endpoints</div>
-        <div class="kpi-value" id="kpiHosts">0</div>
-        <div class="kpi-sub" id="kpiActiveHost">Selected: DESKTOP-AVQ86GJ</div>
+  <main class="ns-main">
+    <header class="ns-topbar">
+      <input class="ns-search" id="ns-search" placeholder="Search logs, threats, endpoints... (Ctrl + K)" />
+      <div class="ns-top-right">
+        <span class="ns-live"><span class="ns-dot"></span>Live Monitoring</span>
+        <span id="ns-clock">Dec 19, 2026</span>
+        <span style="background:#ef4444;color:#fff;padding:2px 7px;border-radius:999px;font-weight:700;">3</span>
+        <span class="ns-user"><span class="ns-avatar">AZ</span>Aqib Zahid</span>
       </div>
+    </header>
 
-      <div class="kpi-card" style="--kpi-color:var(--accent-purple);">
-        <div class="kpi-label">Deception / Honeytokens</div>
-        <div class="kpi-value" id="kpiDeception">0</div>
-        <div class="kpi-sub" id="kpiDeceptionSub">Decoy file &amp; credential traps</div>
-      </div>
-
-      <div class="kpi-card" style="--kpi-color:var(--accent-amber);">
-        <div class="kpi-label">Behavioral Drift Signals</div>
-        <div class="kpi-value" id="kpiDrift">0</div>
-        <div class="kpi-sub" id="kpiDriftSub">CPU / RAM / Execution baselines</div>
-      </div>
-
-      <div class="kpi-card" style="--kpi-color:var(--accent-red);">
-        <div class="kpi-label">Active Incidents &amp; Alerts</div>
-        <div class="kpi-value" id="kpiIncidents">0</div>
-        <div class="kpi-sub" id="kpiContainmentSub">Automated containment posture</div>
-      </div>
-
-      <div class="kpi-card" style="--kpi-color:var(--accent-green);">
-        <div class="kpi-label">Forensic Chain Integrity</div>
-        <div class="kpi-value" id="kpiChainStatus">—</div>
-        <div class="kpi-sub" id="kpiChainedCount">0 chained events (SHA-256)</div>
-      </div>
-    </section>
-
-    <section class="main-grid">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Endpoint Fleet &amp; Containment Posture</div>
-          <div class="panel-meta" id="fleetMeta">Click a host to inspect</div>
+    <section class="ns-subview active" id="view-overview">
+      <div class="ns-kpis">
+        <div class="ns-kpi c-blue">
+          <div class="ns-kpi-head"><div class="ns-kpi-ico">🛡️</div><div><div class="ns-kpi-lbl">Total Events</div><div class="ns-kpi-row"><span class="ns-kpi-val">245,780</span><span class="ns-delta-up">↑ +12.5%</span></div></div></div>
         </div>
-        <div class="host-list" id="hostList">
-          <div class="empty">Loading endpoints...</div>
+        <div class="ns-kpi c-red">
+          <div class="ns-kpi-head"><div class="ns-kpi-ico">⚠️</div><div><div class="ns-kpi-lbl">Threat Detections</div><div class="ns-kpi-row"><span class="ns-kpi-val">127</span><span class="ns-delta-dn">↑ +8.3%</span></div></div></div>
         </div>
-
-        <div class="panel-header" style="margin-top:6px;">
-          <div class="panel-title">Forensic Events &amp; Audit Stream</div>
-          <div class="panel-meta" id="streamMeta">Latest chained records</div>
+        <div class="ns-kpi c-green">
+          <div class="ns-kpi-head"><div class="ns-kpi-ico">💻</div><div><div class="ns-kpi-lbl">Monitored Endpoints</div><div class="ns-kpi-row"><span class="ns-kpi-val">487</span><span class="ns-delta-up">↑ +2.1%</span></div></div></div>
         </div>
-        <div class="timeline" id="telemetryStream">
-          <div class="empty">No forensic events loaded yet.</div>
+        <div class="ns-kpi c-purple">
+          <div class="ns-kpi-head"><div class="ns-kpi-ico">⏱️</div><div><div class="ns-kpi-lbl">Avg Response Time</div><div class="ns-kpi-row"><span class="ns-kpi-val">1.8s</span><span class="ns-delta-up">↓ -14.7%</span></div></div></div>
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">Tamper-Evident Forensic Chain (SHA-256)</div>
-          <div class="panel-meta" id="forensicHostLabel">DESKTOP-AVQ86GJ</div>
+      <div class="ns-mid" style="margin-top:14px;">
+        <div class="ns-card">
+          <div class="ns-card-h"><h2 class="ns-card-t">🛡️ Security Threat Overview</h2><span class="ns-pill-btn">Last 24 Hours</span></div>
+          <div class="ns-donut-wrap">
+            <div class="ns-donut"><div class="ns-donut-txt"><div class="ns-donut-val">94.7%</div><div class="ns-donut-lbl">Security Score</div></div></div>
+            <div class="ns-legend">
+              <div class="ns-leg-row"><span>● Safe</span><b>94.7%</b></div>
+              <div class="ns-leg-row"><span>● Suspicious</span><b>3.1%</b></div>
+              <div class="ns-leg-row"><span>● Critical</span><b>2.2%</b></div>
+            </div>
+          </div>
+          <div class="ns-banner"><b>Your environment is secure</b><br/><span style="color:var(--muted);">No critical issues detected.</span></div>
         </div>
 
-        <div class="forensic-box">
-          <div class="kv"><span>Algorithm</span><span id="fAlg">—</span></div>
-          <div class="kv"><span>Chain Status</span><span id="fStatus">—</span></div>
-          <div class="kv"><span>Genesis Anchor</span><span id="fGenesis">—</span></div>
-          <div class="kv"><span>Chained Events</span><span id="fCount">0</span></div>
-          <div class="kv"><span>Chain Head SHA-256</span><span id="fHead">—</span></div>
+        <div class="ns-card">
+          <div class="ns-card-h"><h2 class="ns-card-t">🌐 Global Threat Map</h2><span style="color:#34d399;font-size:12px;">● Live</span></div>
+          <svg viewBox="0 0 600 250" style="width:100%;height:200px;background:#051024;border-radius:12px;">
+            <path d="M70,85 Q120,55 180,82 T235,125 L195,165 L145,215 L125,160 L90,120 Z" fill="#13294b" stroke="#2563eb" stroke-opacity="0.35"/>
+            <path d="M275,70 Q340,48 415,72 T520,105 L485,155 L435,150 L365,130 L310,115 Z" fill="#13294b" stroke="#2563eb" stroke-opacity="0.35"/>
+            <path d="M475,168 Q525,162 548,195 L515,215 L475,198 Z" fill="#13294b" stroke="#2563eb" stroke-opacity="0.35"/>
+            <circle cx="135" cy="105" r="7" fill="#ef4444" opacity="0.85"/><circle cx="315" cy="95" r="6" fill="#f59e0b" opacity="0.9"/>
+            <circle cx="445" cy="118" r="5" fill="#ef4444" opacity="0.85"/><circle cx="515" cy="190" r="6" fill="#ef4444" opacity="0.85"/>
+          </svg>
+          <div style="display:flex;justify-content:center;gap:18px;font-size:11px;color:var(--muted);margin-top:8px;">
+            <span>● High</span><span>● Medium</span><span>● Low</span>
+          </div>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button class="primary" id="verifyChainBtn">Re-Verify Chain</button>
-          <button id="simTamperBtn">Simulate Tamper Check</button>
+        <div class="ns-card">
+          <div class="ns-card-h">
+            <h2 class="ns-card-t">📊 Event Trend</h2>
+            <div style="display:flex;gap:4px;" id="ns-range">
+              <button type="button" class="ns-pill-btn" data-r="1h">1h</button>
+              <button type="button" class="ns-pill-btn active" data-r="24h">24h</button>
+              <button type="button" class="ns-pill-btn" data-r="7d">7d</button>
+              <button type="button" class="ns-pill-btn" data-r="30d">30d</button>
+            </div>
+          </div>
+          <svg id="ns-trend-svg" viewBox="0 0 420 205" style="width:100%;height:215px;">
+            <path id="ns-area-ev" d="M25,140 L85,105 L145,120 L205,82 L265,98 L325,52 L395,88 L395,180 L25,180 Z" fill="rgba(59,130,246,0.28)"/>
+            <polyline id="ns-line-ev" fill="none" stroke="#38bdf8" stroke-width="2.5" points="25,140 85,105 145,120 205,82 265,98 325,52 395,88"/>
+            <polyline id="ns-line-th" fill="none" stroke="#ef4444" stroke-width="2" points="25,166 85,162 145,168 205,158 265,163 325,152 395,160"/>
+          </svg>
         </div>
-        <div id="tamperResult" class="mono" style="font-size:0.75rem;color:var(--text-muted);"></div>
+      </div>
 
-        <div class="panel-header" style="margin-top:6px;">
-          <div class="panel-title">Correlated Incidents</div>
-          <div class="panel-meta" id="incidentCountLabel">0 records</div>
+      <div class="ns-bot" style="margin-top:14px;">
+        <div class="ns-card">
+          <div class="ns-card-h"><h2 class="ns-card-t">🏆 Top Threats</h2><button type="button" class="ns-pill-btn" data-jump="threats">View All →</button></div>
+          <div class="ns-threat-row"><div class="ns-threat-top"><span>1 Suspicious PowerShell Activity</span><b>38.6%</b></div><div class="ns-bar"><i style="width:38.6%;background:#ef4444;"></i></div></div>
+          <div class="ns-threat-row"><div class="ns-threat-top"><span>2 Brute Force Login Attempt</span><b>32.1%</b></div><div class="ns-bar"><i style="width:32.1%;background:#f59e0b;"></i></div></div>
+          <div class="ns-threat-row"><div class="ns-threat-top"><span>3 Malicious File Detected</span><b>18.9%</b></div><div class="ns-bar"><i style="width:18.9%;background:#a855f7;"></i></div></div>
+          <div class="ns-threat-row"><div class="ns-threat-top"><span>4 Network Scan Detected</span><b>6.4%</b></div><div class="ns-bar"><i style="width:6.4%;background:#3b82f6;"></i></div></div>
+          <div class="ns-threat-row"><div class="ns-threat-top"><span>5 Unusual Process Behavior</span><b>3.0%</b></div><div class="ns-bar"><i style="width:3%;background:#10b981;"></i></div></div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Host &amp; IP</th>
-                <th>Status</th>
-                <th>Tactics &amp; Activity</th>
-              </tr>
-            </thead>
-            <tbody id="incidentsBody">
-              <tr><td colspan="3" class="empty">No correlated incidents recorded yet.</td></tr>
+
+        <div class="ns-card">
+          <div class="ns-card-h"><h2 class="ns-card-t">💻 Endpoint Health</h2><button type="button" class="ns-pill-btn" data-jump="endpoints">View Details →</button></div>
+          <div class="ns-donut-wrap">
+            <div class="ns-donut" style="width:118px;height:118px;background:conic-gradient(#10b981 0 92%, #f59e0b 92% 97%, #ef4444 97% 100%);">
+              <div class="ns-donut-txt"><div class="ns-donut-val" style="font-size:19px;">487</div><div class="ns-donut-lbl">Total</div></div>
+            </div>
+            <div class="ns-legend">
+              <div class="ns-leg-row"><span>● Healthy</span><b>453</b></div>
+              <div class="ns-leg-row"><span>● Warning</span><b>21</b></div>
+              <div class="ns-leg-row"><span>● Offline</span><b>13</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ns-card">
+          <div class="ns-card-h"><h2 class="ns-card-t">⚡ Recent Security Events</h2><button type="button" class="ns-pill-btn" data-jump="events">View All →</button></div>
+          <table class="ns-table" id="ns-events-table">
+            <thead><tr><th>Time</th><th>Event</th><th>Source</th><th>Severity</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>12:48:21 AM</td><td>Suspicious PowerShell Activity</td><td>DESKTOP-001</td><td><span class="ns-badge b-high">High</span></td><td><span class="ns-badge b-inv">Investigating</span></td></tr>
+              <tr><td>12:47:55 AM</td><td>Failed Login Attempt</td><td>192.168.1.105</td><td><span class="ns-badge b-med">Medium</span></td><td><span class="ns-badge b-blk">Blocked</span></td></tr>
+              <tr><td>12:47:32 AM</td><td>Malicious File Detected</td><td>LAPTOP-023</td><td><span class="ns-badge b-high">High</span></td><td><span class="ns-badge b-qua">Quarantined</span></td></tr>
+              <tr><td>12:46:18 AM</td><td>New Process Started</td><td>SERVER-01</td><td><span class="ns-badge b-low">Low</span></td><td><span class="ns-badge b-mon">Monitored</span></td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
+
+    <section class="ns-subview" id="view-threats">
+      <div class="ns-grid2">
+        <div class="ns-card"><h2 class="ns-card-t" style="margin-bottom:10px;">Sigma Rule Evaluator</h2><div id="ns-sigma-list"></div></div>
+        <div class="ns-card"><h2 class="ns-card-t" style="margin-bottom:10px;">Rule Payload</h2><pre class="ns-pre" id="ns-sigma-json">Click a Sigma rule.</pre></div>
+      </div>
+    </section>
+
+    <section class="ns-subview" id="view-endpoints">
+      <div class="ns-grid2">
+        <div class="ns-card"><h2 class="ns-card-t" style="margin-bottom:10px;">Process Lineage Trees</h2><div id="ns-lineage-list"></div></div>
+        <div class="ns-card"><h2 class="ns-card-t" style="margin-bottom:10px;">Lineage Metadata</h2><pre class="ns-pre" id="ns-lineage-json">Click a chain.</pre></div>
+      </div>
+    </section>
+
+    <section class="ns-subview" id="view-events">
+      <div class="ns-grid2">
+        <div class="ns-card"><h2 class="ns-card-t" style="margin-bottom:10px;">Sysmon Event ID Inspector</h2><div id="ns-eid-list"></div></div>
+        <div class="ns-card"><h2 class="ns-card-t" style="margin-bottom:10px;">Event Payload</h2><pre class="ns-pre" id="ns-eid-json">Click an event.</pre></div>
+      </div>
+    </section>
+
+    <section class="ns-subview" id="view-analytics">
+      <div class="ns-grid2">
+        <div class="ns-card"><h2 class="ns-card-t" style="margin-bottom:10px;">Sysmon Config Blind-Spot Audit</h2><div id="ns-blind-list"></div></div>
+        <div class="ns-card"><h2 class="ns-card-t" style="margin-bottom:10px;">Remediation JSON</h2><pre class="ns-pre" id="ns-blind-json">Click an audit item.</pre></div>
+      </div>
+    </section>
+
+    <section class="ns-subview" id="view-reports">
+      <div class="ns-grid2">
+        <div class="ns-card">
+          <div class="ns-card-h"><h2 class="ns-card-t">SHA-256 Chain-of-Custody</h2><button type="button" class="ns-pill-btn active" id="ns-verify-btn">Verify Integrity</button></div>
+          <div id="ns-chain-status" style="font-size:12px;color:#34d399;margin-bottom:10px;">Ready to verify chain</div>
+          <div id="ns-chain-list"></div>
+        </div>
+        <div class="ns-card"><h2 class="ns-card-t" style="margin-bottom:10px;">Block Payload</h2><pre class="ns-pre" id="ns-chain-json">Click a block.</pre></div>
+      </div>
+    </section>
   </main>
+</div>
 
-  <script>
-    let selectedHost = "DESKTOP-AVQ86GJ";
-    let timerId = null;
-    window.__tamperOverrideHost = window.__tamperOverrideHost || null;
-
-    const API_BASE = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") ? "" : "https://web-production-80354c37.up.railway.app";
-
-    async function safeJson(url, options = {}) {
-      const fullUrl = url.startsWith("http") ? url : `${API_BASE}${url}`;
-      const res = await fetch(fullUrl, options);
-      if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    function setConnectionState(ok, label) {
-      const dot = document.getElementById("connDot");
-      const text = document.getElementById("connText");
-      dot.className = "dot" + (ok ? "" : " err");
-      text.textContent = label;
-    }
-
-    function applyStatusElementStyle(el, label, isTampered) {
-      if (!el) return;
-      el.textContent = label;
-      const cssVal = isTampered ? "var(--accent-red, #ff4d4f)" : "var(--accent-green)";
-      el.style.setProperty("color", cssVal, "important");
-    }
-
-    function setChainUiState(statusLabel, isTampered) {
-      applyStatusElementStyle(document.getElementById("kpiChainStatus"), statusLabel, isTampered);
-      applyStatusElementStyle(document.getElementById("fStatus"), statusLabel, isTampered);
-    }
-
-    async function loadSummary() {
-      try { return await safeJson("/api/v1/dashboard-summary"); } catch (_) { return {}; }
-    }
-
-    async function loadAgents() {
-      try {
-        const raw = await safeJson("/api/v1/agents");
-        if (Array.isArray(raw)) return raw;
-        if (raw && Array.isArray(raw.agents)) return raw.agents;
-        if (raw && Array.isArray(raw.hosts)) return raw.hosts;
-        if (raw && typeof raw === "object") {
-          return Object.entries(raw).map(([k, v]) => (typeof v === "object" && v !== null ? { hostname: v.hostname || k, ...v } : { hostname: k, status: String(v) }));
-        }
-      } catch (_) {}
-      return [];
-    }
-
-    async function loadIncidents() {
-      try {
-        const raw = await safeJson("/api/v1/incidents");
-        if (Array.isArray(raw)) return raw;
-        if (raw && Array.isArray(raw.incidents)) return raw.incidents;
-      } catch (_) {}
-      return [];
-    }
-
-    async function loadAlerts() {
-      try {
-        const raw = await safeJson("/api/v1/alerts");
-        if (Array.isArray(raw)) return raw;
-        if (raw && Array.isArray(raw.alerts)) return raw.alerts;
-      } catch (_) {}
-      return [];
-    }
-
-    async function loadForensics(hostname) {
-      try {
-        const data = await safeJson(`/api/v1/forensics/bundle/${encodeURIComponent(hostname)}`);
-        const bundle = data.forensic_bundle || data;
-        const integ = bundle.integrity_verification || {};
-        const eventsList = Array.isArray(bundle.forensic_events) ? bundle.forensic_events
-                         : Array.isArray(bundle.events) ? bundle.events
-                         : Array.isArray(bundle.containment_audit_trail) ? bundle.containment_audit_trail : [];
-        return {
-          algorithm: integ.hash_algorithm || "SHA-256",
-          status: integ.chain_status || "UNKNOWN",
-          genesis: integ.genesis_anchor || "GENESIS",
-          head: integ.chain_head_sha256 || "—",
-          count: integ.total_chained_events ?? eventsList.length,
-          agentState: bundle.agent_state || "",
-          events: eventsList
-        };
-      } catch (err) {
-        return {
-          algorithm: "SHA-256",
-          status: "UNAVAILABLE",
-          genesis: "GENESIS",
-          head: "—",
-          count: 0,
-          events: []
-        };
-      }
-    }
-
-    async function isolateHost(hostname, ev) {
-      if (ev) ev.stopPropagation();
-      try {
-        await safeJson(`/api/v1/agents/${encodeURIComponent(hostname)}/isolate`, { method: "POST" });
-        document.getElementById("tamperResult").style.color = "var(--accent-amber)";
-        document.getElementById("tamperResult").textContent = `Containment directive sent: isolate -> ${hostname}`;
-        selectedHost = hostname;
-        await refreshDashboard();
-      } catch (err) {
-        document.getElementById("tamperResult").style.color = "var(--accent-red)";
-        document.getElementById("tamperResult").textContent = `Isolate failed (${hostname}): ${err.message}`;
-      }
-    }
-
-    function renderAll(summary, agents, incidents, alerts, forensics) {
-      const incidentHosts = incidents.map(i => i.hostname || i.host).filter(Boolean);
-      const agentHosts = agents.map(a => a.hostname || a.host || a.name).filter(Boolean);
-      const uniqueHosts = Array.from(new Set([...agentHosts, ...incidentHosts, "DESKTOP-AVQ86GJ"]));
-
-      if (!uniqueHosts.includes(selectedHost) && uniqueHosts.length > 0) {
-        selectedHost = uniqueHosts[0];
-      }
-
-      const sel = document.getElementById("hostSelect");
-      sel.innerHTML = uniqueHosts.map(h => `<option value="${h}" ${h === selectedHost ? "selected" : ""}>${h}</option>`).join("");
-
-      const hostCount = summary.total_hosts ?? summary.monitored_endpoints ?? summary.hosts_count ?? uniqueHosts.length;
-      const deceptionCount = summary.deception_events ?? summary.honeytoken_hits ?? summary.deception_count ?? 0;
-      const driftCount = summary.drift_events ?? summary.behavioral_drift_count ?? summary.drift_count ?? 0;
-      const incTotal = summary.total_incidents ?? incidents.length;
-      const alertTotal = alerts.length;
-      const isolatedHosts = incidents.filter(i => String(i.status || "").toUpperCase().includes("ISOLAT")).length;
-
-      document.getElementById("kpiHosts").textContent = hostCount;
-      document.getElementById("kpiActiveHost").textContent = `Selected: ${selectedHost}`;
-      document.getElementById("kpiDeception").textContent = deceptionCount;
-      document.getElementById("kpiDrift").textContent = driftCount;
-      document.getElementById("kpiIncidents").textContent = incTotal;
-      document.getElementById("kpiContainmentSub").textContent = `${isolatedHosts} isolated • ${alertTotal} alert(s)`;
-
-      const isOverride = Boolean(window.__tamperOverrideHost && window.__tamperOverrideHost === selectedHost);
-      const effectiveStatus = isOverride ? "TAMPER_DETECTED" : forensics.status;
-      const effectiveTampered = isOverride ? true : forensics.status !== "VERIFIED_CHAIN";
-
-      applyStatusElementStyle(document.getElementById("kpiChainStatus"), effectiveStatus, effectiveTampered);
-      document.getElementById("kpiChainedCount").textContent = `${forensics.count} chained events (${forensics.algorithm})`;
-
-      // Fleet list
-      const hostListEl = document.getElementById("hostList");
-      hostListEl.innerHTML = uniqueHosts.map(h => {
-        const inc = incidents.find(x => (x.hostname || x.host) === h) || {};
-        const ag = agents.find(x => (x.hostname || x.host || x.name) === h) || {};
-        const status = inc.status || ag.status || ag.state || (h === selectedHost && forensics.agentState ? forensics.agentState : "ACTIVE");
-        const isIso = String(status).toUpperCase().includes("ISOLAT");
-        const ip = inc.ip_address || ag.ip_address || ag.ip || "—";
-        const lastSeen = inc.last_seen || ag.last_seen || "";
-
-        return `
-          <div class="host-item ${h === selectedHost ? "active" : ""}" onclick="selectHost('${h.replace(/'/g, "\\'")}')">
-            <div>
-              <div class="host-name">${h}</div>
-              <div class="badges">
-                <span class="badge ${isIso ? "b-isolated" : "b-ok"}">${status}</span>
-                <span class="badge b-drift">IP: ${ip}</span>
-                ${lastSeen ? `<span class="badge" style="background:var(--bg-elevated);color:var(--text-muted);">${lastSeen}</span>` : ""}
-              </div>
-            </div>
-            <div>
-              <button class="danger sm" onclick="isolateHost('${h.replace(/'/g, "\\'")}', event)">Isolate</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      // Forensic events stream
-      const streamEl = document.getElementById("telemetryStream");
-      const evList = Array.isArray(forensics.events) ? forensics.events : [];
-      document.getElementById("streamMeta").textContent = `${evList.length} bundle records • ${selectedHost}`;
-
-      if (evList.length === 0) {
-        streamEl.innerHTML = `<div class="empty">No individual forensic items returned in bundle for ${selectedHost} (${forensics.count} total chained events verified).</div>`;
-      } else {
-        streamEl.innerHTML = evList.slice(0, 25).map(ev => {
-          const eid = ev.event_id ?? ev.id ?? "—";
-          const desc = ev.event_desc || ev.description || ev.action || ev.message || JSON.stringify(ev).slice(0, 140);
-          const cmd = ev.command_line || ev.process_path || "";
-          const ts = ev.timestamp || ev.created_at || "";
-          const sev = ev.severity || "";
-          const rowClass = String(sev).toUpperCase() === "HIGH" ? "high" : "";
-          return `
-            <div class="event-row ${rowClass}">
-              <div class="event-top">
-                <span>EID ${eid} • ${selectedHost}</span>
-                <span>${sev} ${ts ? "• " + ts : ""}</span>
-              </div>
-              <div>${desc}</div>
-              ${cmd ? `<div class="event-cmd">${cmd}</div>` : ""}
-            </div>
-          `;
-        }).join("");
-      }
-
-      // Forensics box
-      document.getElementById("forensicHostLabel").textContent = selectedHost;
-      document.getElementById("fAlg").textContent = forensics.algorithm;
-      applyStatusElementStyle(document.getElementById("fStatus"), effectiveStatus, effectiveTampered);
-      document.getElementById("fGenesis").textContent = forensics.genesis;
-      document.getElementById("fCount").textContent = forensics.count;
-      document.getElementById("fHead").textContent = forensics.head;
-
-      // Incidents table
-      const incBody = document.getElementById("incidentsBody");
-      document.getElementById("incidentCountLabel").textContent = `${incidents.length} records`;
-      if (incidents.length === 0) {
-        incBody.innerHTML = `<tr><td colspan="3" class="empty">No correlated incidents recorded yet.</td></tr>`;
-      } else {
-        incBody.innerHTML = incidents.map(inc => {
-          const h = inc.hostname || inc.host || "—";
-          const ip = inc.ip_address || "—";
-          const status = inc.status || "ALERT";
-          const isIso = String(status).toUpperCase().includes("ISOLAT");
-          const tactics = Array.isArray(inc.observed_tactics) ? inc.observed_tactics.join(", ") : (inc.observed_tactics || "Telemetry / Detection");
-          const seen = inc.last_seen || "";
-          return `
-            <tr>
-              <td class="mono"><strong>${h}</strong><br><span style="color:var(--text-muted);">${ip}</span></td>
-              <td><span class="badge ${isIso ? "b-isolated" : "b-high"}">${status}</span></td>
-              <td><div>${tactics}</div>${seen ? `<div class="mono" style="color:var(--text-muted);font-size:0.7rem;">Last seen: ${seen}</div>` : ""}</td>
-            </tr>
-          `;
-        }).join("");
-      }
-    }
-
-    async function refreshDashboard() {
-      try {
-        const [summary, agents, incidents, alerts, forensics] = await Promise.all([
-          loadSummary(),
-          loadAgents(),
-          loadIncidents(),
-          loadAlerts(),
-          loadForensics(selectedHost)
-        ]);
-        renderAll(summary, agents, incidents, alerts, forensics);
-        setConnectionState(true, `Live • ${new Date().toLocaleTimeString()}`);
-      } catch (err) {
-        setConnectionState(false, "API Error");
-      }
-    }
-
-    function selectHost(hostname) {
-      selectedHost = hostname;
-      refreshDashboard();
-    }
-
-    function setupAutoRefresh() {
-      if (timerId) clearInterval(timerId);
-      const ms = Number(document.getElementById("refreshSelect").value);
-      if (ms > 0) timerId = setInterval(refreshDashboard, ms);
-    }
-
-    document.getElementById("hostSelect").addEventListener("change", (e) => {
-      selectedHost = e.target.value;
-      refreshDashboard();
-    });
-
-    document.getElementById("refreshSelect").addEventListener("change", () => {
-      setupAutoRefresh();
-      refreshDashboard();
-    });
-
-    document.getElementById("refreshBtn").addEventListener("click", refreshDashboard);
-
-    document.getElementById("verifyChainBtn").addEventListener("click", async () => {
-      const resEl = document.getElementById("tamperResult");
-      try {
-        window.__tamperOverrideHost = null;
-        const data = await safeJson(`/api/v1/forensics/verify-tamper/${encodeURIComponent(selectedHost)}`);
-        const v = data.tamper_verification || {};
-        const isTampered = Boolean(v.tamper_detected) || v.chain_status === "TAMPER_DETECTED";
-        resEl.style.color = isTampered ? "var(--accent-red, #ff4d4f)" : "var(--accent-green)";
-        resEl.textContent = isTampered
-          ? `TAMPER DETECTED on ${selectedHost}: findings=${v.tampered_event_count || 0}, events=${v.total_events_verified || 0}, reason=${(v.tampered_findings && v.tampered_findings[0] && v.tampered_findings[0].reason) || "CHAIN_MISMATCH"}`
-          : `Verified ${selectedHost}: status=${v.chain_status || "VERIFIED_CHAIN"}, events=${v.total_events_verified || 0}, head=${String(v.chain_head_sha256 || "").slice(0, 24)}...`;
-        if (typeof refreshDashboard === "function") await refreshDashboard();
-        const finalStatus = isTampered ? "TAMPER_DETECTED" : (v.chain_status || "VERIFIED_CHAIN");
-        setChainUiState(finalStatus, isTampered);
-      } catch (err) {
-        resEl.style.color = "var(--accent-red, #ff4d4f)";
-        resEl.textContent = `Verification error: ${err.message}`;
-      }
-    });
-
-    document.getElementById("simTamperBtn").addEventListener("click", async () => {
-      const resEl = document.getElementById("tamperResult");
-      try {
-        const data = await safeJson(`/api/v1/forensics/verify-tamper/${encodeURIComponent(selectedHost)}?mutate_index=0`);
-        const v = data.tamper_verification || {};
-        const f0 = (v.tampered_findings && v.tampered_findings[0]) || null;
-        resEl.style.color = "var(--accent-red, #ff4d4f)";
-        window.__tamperOverrideHost = selectedHost;
-        setChainUiState("TAMPER_DETECTED", true);
-        resEl.textContent = f0
-          ? `TAMPER DETECTED (${f0.reason}) on ${selectedHost} | idx=${f0.chain_index}, event_id=${f0.event_id}, expected=${String(f0.expected_sha256 || "").slice(0, 16)}... vs actual=${String(f0.actual_sha256 || "").slice(0, 16)}...`
-          : `Tamper check complete on ${selectedHost}: status=${v.chain_status || "TAMPER_DETECTED"}`;
-      } catch (err) {
-        resEl.style.color = "var(--accent-red, #ff4d4f)";
-        resEl.textContent = `Tamper check error: ${err.message}`;
-      }
-    });
-
-    document.getElementById("simAttackBtn").addEventListener("click", async () => {
-      try {
-        const payload = {
-          timestamp: new Date().toISOString(),
-          hostname: "WIN11-HONEY-HOST",
-          event_id: 4663,
-          event_desc: "An attempt was made to access an object",
-          process_path: "C:\\Windows\\System32\\cmd.exe",
-          command_line: "type C:\\Users\\Public\\Decoy_Passwords.txt",
-          source_ip: "192.168.1.50",
-          cpu_usage: 88.0,
-          ram_usage: 84.0,
-          level: 4,
-          task: 12800
-        };
-        await safeJson("/api/v1/telemetry", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        selectedHost = "WIN11-HONEY-HOST";
-        await refreshDashboard();
-      } catch (err) {
-        document.getElementById("tamperResult").style.color = "var(--accent-red)";
-        document.getElementById("tamperResult").textContent = `Simulation failed: ${err.message}`;
-      }
-    });
-
-    setupAutoRefresh();
-    refreshDashboard();
-  </script>
-<section id="kill-chain-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(56,189,248,0.28);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#38bdf8;">MITRE ATT&CK / Forensic Flow</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Interactive Attack Kill-Chain & Blast Radius</h3></div><div style="display:flex;gap:8px;align-items:center;"><span id="kc-host-badge" style="padding:5px 10px;border-radius:999px;background:rgba(56,189,248,0.14);color:#7dd3fc;font-size:12px;">Host: Active</span><button id="kc-replay-btn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-size:12px;cursor:pointer;">Replay Chain</button></div></div><svg id="kc-svg" viewBox="0 0 960 210" style="width:100%;height:auto;display:block;background:rgba(2,6,23,0.65);border-radius:10px;border:1px solid rgba(148,163,184,0.16);"></svg><div id="kc-detail-bar" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(30,41,59,0.75);font-size:13px;color:#cbd5e1;">Click any kill-chain node above to inspect MITRE technique, evidence signal, and containment action.</div></section><script>(function(){const stages=[{id:'recon',stage:'1. Initial Access',tactic:'TA0001 / T1190',node:'External Entry',detail:'Suspicious ingress or decoy trigger detected on monitored perimeter.'},{id:'exec',stage:'2. Execution',tactic:'TA0002 / T1059',node:'cmd / PowerShell',detail:'Command interpreter or script execution observed in process telemetry.'},{id:'decep',stage:'3. Deception / Trap',tactic:'TA0006 / Honeytoken',node:'Honeytoken Touch',detail:'Decoy credential or sensitive trap file accessed; high-confidence alert.'},{id:'chain',stage:'4. Forensic Chain',tactic:'SHA-256 Custody',node:'Tamper-Evident Log',detail:'Event hashed into cryptographic chain with genesis anchor verification.'},{id:'contain',stage:'5. Containment',tactic:'Automated Response',node:'Host Isolation',detail:'Endpoint containment and incident correlation ready for SOAR action.'}];let activeIdx=0;function getHostName(){const sel=document.querySelector('select');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function render(stepLimit=stages.length){const svg=document.getElementById('kc-svg');const badge=document.getElementById('kc-host-badge');if(!svg)return;const host=getHostName();if(badge)badge.textContent='Host: '+host;const bodyText=document.body.innerText||'';const hasAlert=/isolated|honeytoken|alert|tamper|cmd\.exe/i.test(bodyText);let html='<defs><marker id="kc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs>';const xs=[95,285,480,675,865];stages.forEach((st,i)=>{const visible=i<stepLimit;const isSelected=i===activeIdx;const risk=hasAlert&&(i>=2)?'#f97316':'#38bdf8';const stroke=isSelected?'#facc15':(visible?risk:'#334155');const fill=visible?'rgba(15,23,42,0.95)':'rgba(15,23,42,0.35)';const op=visible?'1':'0.35';if(i<stages.length-1){const nextVis=(i+1)<stepLimit;html+=`<line x1="${xs[i]+62}" y1="96" x2="${xs[i+1]-64}" y2="96" stroke="${nextVis?risk:'#334155'}" stroke-width="2.5" stroke-dasharray="${nextVis?'none':'5,5'}" marker-end="url(#kc-arrow)" opacity="${nextVis?'0.95':'0.35'}"/>`;}html+=`<g data-kc-idx="${i}" style="cursor:pointer;" opacity="${op}"><rect x="${xs[i]-62}" y="54" width="124" height="84" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${isSelected?'2.5':'1.6'}"/><text x="${xs[i]}" y="76" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600">${st.stage}</text><text x="${xs[i]}" y="99" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">${st.node}</text><text x="${xs[i]}" y="120" text-anchor="middle" fill="${risk}" font-size="10">${st.tactic}</text></g>`;});html+=`<text x="24" y="186" fill="#94a3b8" font-size="11">Target Endpoint: ${host}  •  Blast Radius: ${hasAlert?'1 Primary Host + Linked Telemetry':'Monitored Baseline'}  •  Chain Status: ${/VERIFIED_CHAIN/i.test(bodyText)?'VERIFIED':'STANDBY'}</text>`;svg.innerHTML=html;svg.querySelectorAll('[data-kc-idx]').forEach(el=>{el.addEventListener('click',()=>{activeIdx=Number(el.getAttribute('data-kc-idx'));const sObj=stages[activeIdx];const bar=document.getElementById('kc-detail-bar');if(bar&&sObj)bar.innerHTML=`<strong style="color:#facc15;">${sObj.stage} (${sObj.tactic})</strong> - ${sObj.detail} <span style="color:#38bdf8;">[Target: ${getHostName()}]</span>`;render(stepLimit);});});}function replay(){let step=1;const timer=setInterval(()=>{render(step);step++;if(step>stages.length){clearInterval(timer);render(stages.length);}},260);}const btn=document.getElementById('kc-replay-btn');if(btn)btn.addEventListener('click',replay);document.addEventListener('change',()=>render(stages.length));window.addEventListener('load',()=>{setTimeout(()=>render(stages.length),400);});})();</script>
-<section id="soar-playbook-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(16,185,129,0.32);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#34d399;">Autonomous Incident Response</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Automated SOAR Playbook Simulator</h3></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;"><select id="soar-pb-select" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:#0f172a;color:#f8fafc;font-size:12px;"><option value="ransomware">Playbook: Ransomware Containment</option><option value="honeytoken">Playbook: Honeytoken Credential Trap</option><option value="c2">Playbook: C2 & Lateral Movement Block</option></select><button id="soar-run-btn" type="button" style="padding:6px 14px;border-radius:8px;border:1px solid #10b981;background:#059669;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Run Playbook</button></div></div><div id="soar-steps-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;"></div><div id="soar-console" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-family:monospace;font-size:12px;color:#a7f3d0;max-height:140px;overflow-y:auto;">[SOAR READY] Select a playbook and click Run Playbook to execute automated containment steps.</div></section><script>(function(){const playbooks={ransomware:['1. Suspend Anomalous Process','2. Block Outbound C2 Socket','3. Snapshot & Quarantine Artifacts','4. Seal SHA-256 Chain Proof'],honeytoken:['1. Flag Decoy Access Token','2. Revoke Session & Lock Host','3. Correlate Pre-Trap Commands','4. Commit Tamper-Evident Log'],c2:['1. Drop Suspicious Remote IP','2. Isolate Endpoint Network','3. Hunt Lateral SMB/WinRM','4. Export Forensic Timeline']};let running=false;function currentHost(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function renderSteps(activeStep=-1,doneAll=false){const pbKey=(document.getElementById('soar-pb-select')||{}).value||'ransomware';const steps=playbooks[pbKey]||playbooks.ransomware;const grid=document.getElementById('soar-steps-grid');if(!grid)return;grid.innerHTML=steps.map((label,idx)=>{let status='PENDING',border='#334155',badgeColor='#94a3b8';if(doneAll||idx<activeStep){status='COMPLETED';border='#10b981';badgeColor='#34d399';}else if(idx===activeStep){status='EXECUTING...';border='#facc15';badgeColor='#fde047';}return `<div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.65);border:1px solid ${border};"><div style="font-size:11px;font-weight:700;color:${badgeColor};margin-bottom:4px;">${status}</div><div style="font-size:13px;color:#f8fafc;">${label}</div></div>`;}).join('');}function appendLog(line){const c=document.getElementById('soar-console');if(!c)return;const now=new Date().toLocaleTimeString();c.innerHTML+=`<div>[${now}] ${line}</div>`;c.scrollTop=c.scrollHeight;}function runPlaybook(){if(running)return;running=true;const pbKey=(document.getElementById('soar-pb-select')||{}).value||'ransomware';const steps=playbooks[pbKey]||playbooks.ransomware;const host=currentHost();const c=document.getElementById('soar-console');if(c)c.innerHTML='';appendLog(`Starting '${pbKey.toUpperCase()}' on endpoint ${host}...`);let i=0;renderSteps(0,false);const iv=setInterval(()=>{appendLog(`OK -> ${steps[i]} [${host}]`);i++;if(i<steps.length){renderSteps(i,false);}else{clearInterval(iv);renderSteps(steps.length,true);appendLog(`PLAYBOOK COMPLETE -> Forensic chain & containment state updated for ${host}.`);running=false;}},450);}const runBtn=document.getElementById('soar-run-btn');if(runBtn)runBtn.addEventListener('click',runPlaybook);const pbSel=document.getElementById('soar-pb-select');if(pbSel)pbSel.addEventListener('change',()=>renderSteps(-1,false));window.addEventListener('load',()=>setTimeout(()=>renderSteps(-1,false),300));})();</script>
-<section id="forensic-dossier-panel" style="max-width:1400px;margin:20px auto 32px;padding:18px;border:1px solid rgba(168,85,247,0.34);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#c084fc;">Audit & Chain of Custody Export</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Court-Ready Forensic Incident Dossier</h3><p style="margin:6px 0 0;font-size:13px;color:#94a3b8;">Generates a structured incident summary with target host, SHA-256 chain status, kill-chain stages, and latest SOAR execution logs for PDF/print export.</p></div><button id="fd-export-btn" type="button" style="padding:9px 16px;border-radius:8px;border:1px solid #a855f7;background:#7e22ce;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Export Forensic Dossier (PDF)</button></div></section><script>(function(){function getHost(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function exportDossier(){const host=getHost();const bodyText=document.body.innerText||'';const chainVerified=/VERIFIED_CHAIN|VERIFIED/i.test(bodyText)?'VERIFIED (SHA-256)':'CHECK TELEMETRY';const soarConsole=document.getElementById('soar-console');const soarText=soarConsole?soarConsole.innerText.trim():'No SOAR playbook run recorded yet.';const now=new Date().toLocaleString();const win=window.open('','_blank','width=900,height=700');if(!win){alert('Please allow pop-ups to open the Forensic Dossier preview.');return;}win.document.write(`<!doctype html><html><head><title>Forensic Dossier - ${host}</title><style>body{font-family:Arial,sans-serif;margin:32px;color:#0f172a;line-height:1.5;}h1{margin:0 0 6px;font-size:22px;}.meta{color:#475569;font-size:13px;margin-bottom:20px;}.box{border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:16px;background:#f8fafc;}pre{white-space:pre-wrap;font-family:Consolas,monospace;font-size:12px;background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;}@media print{.no-print{display:none;}}</style></head><body><div class="no-print" style="margin-bottom:16px;"><button onclick="window.print()" style="padding:8px 14px;background:#7e22ce;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Print / Save as PDF</button></div><h1>Enterprise EDR & SIEM - Forensic Incident Dossier</h1><div class="meta">Generated: <strong>${now}</strong> &nbsp;|&nbsp; Target Endpoint: <strong>${host}</strong> &nbsp;|&nbsp; Forensic Chain Status: <strong>${chainVerified}</strong></div><div class="box"><strong>1. Attack Kill-Chain Coverage</strong><br/>1. Initial Access (TA0001 / T1190) → 2. Execution (TA0002 / T1059) → 3. Deception / Honeytoken Trap → 4. Tamper-Evident SHA-256 Chain → 5. Automated Containment</div><div class="box"><strong>2. Automated SOAR Playbook Execution Log</strong><pre>${soarText.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre></div><div class="box"><strong>3. Chain of Custody Attestation</strong><br/>This dossier captures the live War-Room telemetry state for endpoint <strong>${host}</strong>. Use browser print or Save as PDF to archive an immutable snapshot for academic/audit review.</div><section id="mitre-heatmap-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(56,189,248,0.34);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#38bdf8;">Enterprise Coverage Matrix</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Interactive MITRE ATT&CK Heatmap</h3></div><span id="mh-host-tag" style="padding:5px 10px;border-radius:999px;background:rgba(56,189,248,0.14);color:#7dd3fc;font-size:12px;">Endpoint: DESKTOP-AVQ86GJ</span></div><div id="mh-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;"></div><div id="mh-info" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Click any MITRE tactic block to view telemetry coverage and defensive posture.</div></section><script>(function(){const cells=[{tactic:'Initial Access',code:'TA0001',cov:'82%',bg:'rgba(56,189,248,0.16)',border:'#38bdf8',note:'Perimeter ingress & decoy entry points monitored with endpoint correlation.'},{tactic:'Execution',code:'TA0002',cov:'94%',bg:'rgba(245,158,11,0.18)',border:'#f59e0b',note:'Command and scripting activity tracked with lineage and rule checks.'},{tactic:'Credential Access',code:'TA0006',cov:'89%',bg:'rgba(239,68,68,0.18)',border:'#ef4444',note:'Honeytoken traps and sensitive access signals prioritized for response.'},{tactic:'Defense Evasion',code:'TA0005',cov:'78%',bg:'rgba(168,85,247,0.18)',border:'#a855f7',note:'Tamper-evident SHA-256 chain and containment checks protect integrity.'},{tactic:'Lateral Movement',code:'TA0008',cov:'75%',bg:'rgba(16,185,129,0.16)',border:'#10b981',note:'Cross-host telemetry and isolation playbooks limit blast radius.'}];function hostName(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function renderMatrix(){const grid=document.getElementById('mh-grid');const tag=document.getElementById('mh-host-tag');if(!grid)return;const h=hostName();if(tag)tag.textContent='Endpoint: '+h;grid.innerHTML=cells.map((c,i)=>`<div data-mh="${i}" style="cursor:pointer;padding:12px;border-radius:10px;background:${c.bg};border:1px solid ${c.border};"><div style="font-size:11px;color:#94a3b8;font-weight:700;">${c.code}</div><div style="font-size:14px;font-weight:700;color:#f8fafc;margin:3px 0;">${c.tactic}</div><div style="font-size:12px;color:#e2e8f0;">Coverage: <strong>${c.cov}</strong></div></div>`).join('');grid.querySelectorAll('[data-mh]').forEach(el=>{el.addEventListener('click',()=>{const item=cells[Number(el.getAttribute('data-mh'))];const info=document.getElementById('mh-info');if(info&&item)info.innerHTML=`<strong style="color:${item.border};">${item.tactic} (${item.code}) - Coverage ${item.cov}</strong>: ${item.note} <span style="color:#7dd3fc;">[${h}]</span>`;});});}document.addEventListener('change',renderMatrix);window.addEventListener('load',()=>setTimeout(renderMatrix,300));})();</script>
-<section id="edr-process-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(34,211,238,0.34);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#22d3ee;">Endpoint Process Lineage & Behavioral Drift</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">EDR Process Tree & Behavioral Profiler</h3></div><span id="ep-host-badge" style="padding:5px 10px;border-radius:999px;background:rgba(34,211,238,0.14);color:#67e8f9;font-size:12px;">Host: DESKTOP-AVQ86GJ</span></div><div id="ep-tree-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;"></div><div id="ep-metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;"></div><div id="ep-node-detail" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Click any process node in the lineage chain to inspect execution context and behavioral drift notes.</div></section><script>(function(){const chain=[{proc:'explorer.exe',pid:'PID 4112',risk:'LOW',note:'Standard desktop shell parent process.'},{proc:'cmd.exe',pid:'PID 7840',risk:'ELEVATED',note:'Command shell spawned; monitor /c arguments and child processes.'},{proc:'powershell.exe',pid:'PID 9128',risk:'HIGH',note:'Script/command execution candidate; correlate with process & deception telemetry.'}];const metrics=[{k:'Process Lineage Drift',v:'ELEVATED',c:'#fbbf24'},{k:'Execution Anomaly',v:'DETECTED',c:'#fb923c'},{k:'Telemetry Stream',v:'ACTIVE',c:'#34d399'}];function hostName(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function renderProfiler(){const row=document.getElementById('ep-tree-row');const mGrid=document.getElementById('ep-metrics');const badge=document.getElementById('ep-host-badge');if(!row||!mGrid)return;const h=hostName();if(badge)badge.textContent='Host: '+h;row.innerHTML=chain.map((n,i)=>{const col=n.risk==='HIGH'?'#f87171':(n.risk==='ELEVATED'?'#fbbf24':'#34d399');const arrow=i<chain.length-1?'<span style="color:#22d3ee;font-weight:700;padding:0 4px;">→</span>':'';return `<button type="button" data-ep="${i}" style="text-align:left;cursor:pointer;padding:10px 12px;border-radius:10px;background:rgba(2,6,23,0.8);border:1px solid ${col};color:#f8fafc;"><div style="font-size:13px;font-weight:700;">${n.proc}</div><div style="font-size:11px;color:#94a3b8;">${n.pid} • <span style="color:${col};font-weight:600;">${n.risk}</span></div></button>${arrow}`;}).join('');mGrid.innerHTML=metrics.map(m=>`<div style="padding:10px 12px;border-radius:10px;background:rgba(2,6,23,0.65);border:1px solid rgba(148,163,184,0.16);"><div style="font-size:11px;color:#94a3b8;">${m.k}</div><div style="font-size:14px;font-weight:700;color:${m.c};margin-top:3px;">${m.v}</div></div>`).join('');row.querySelectorAll('[data-ep]').forEach(btn=>{btn.addEventListener('click',()=>{const item=chain[Number(btn.getAttribute('data-ep'))];const det=document.getElementById('ep-node-detail');if(det&&item)det.innerHTML=`<strong>${item.proc} (${item.pid})</strong> - ${item.note} <span style="color:#67e8f9;">[${h}]</span>`;});});}document.addEventListener('change',renderProfiler);window.addEventListener('load',()=>setTimeout(renderProfiler,300));})();</script>
-<section id="containment-tower-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(244,63,94,0.34);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fb7185;">Interactive Host Lockdown & Posture</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Endpoint Containment & Isolation Control Tower</h3></div><span id="ct-host-badge" style="padding:5px 10px;border-radius:999px;background:rgba(244,63,94,0.14);color:#fda4af;font-size:12px;">Endpoint: DESKTOP-AVQ86GJ</span></div><div id="ct-controls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;"></div><div id="ct-summary" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Toggle any control above to update live endpoint containment state.</div></section><script>(function(){const state={netIsolated:false,honeyArmed:true,enforceMode:true};function hostName(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function renderTower(){const grid=document.getElementById('ct-controls');const badge=document.getElementById('ct-host-badge');const sum=document.getElementById('ct-summary');if(!grid)return;const h=hostName();if(badge)badge.textContent='Endpoint: '+h;const cards=[{key:'netIsolated',title:'Network Isolation',val:state.netIsolated?'ISOLATED (C2 BLOCKED)':'CONNECTED',color:state.netIsolated?'#f87171':'#34d399',btn:state.netIsolated?'Release Host':'Isolate Host'},{key:'honeyArmed',title:'Honeytoken Trap',val:state.honeyArmed?'ARMED & WATCHING':'STANDBY',color:state.honeyArmed?'#38bdf8':'#94a3b8',btn:state.honeyArmed?'Set Standby':'Arm Trap'},{key:'enforceMode',title:'EDR Sensor Policy',val:state.enforceMode?'ENFORCE & BLOCK':'AUDIT ONLY',color:state.enforceMode?'#c084fc':'#fbbf24',btn:state.enforceMode?'Switch Audit':'Switch Enforce'}];grid.innerHTML=cards.map(c=>`<div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.2);"><div style="font-size:11px;color:#94a3b8;">${c.title}</div><div style="font-size:14px;font-weight:700;color:${c.color};margin:4px 0 10px;">${c.val}</div><button type="button" data-ct="${c.key}" style="padding:6px 12px;border-radius:8px;border:1px solid ${c.color};background:rgba(15,23,42,0.95);color:${c.color};font-size:12px;font-weight:600;cursor:pointer;">${c.btn}</button></div>`).join('');if(sum){const posture=state.netIsolated?'CONTAINED':'ACTIVE MONITORING';sum.innerHTML=`Host <strong>${h}</strong> Posture: <strong style="color:${state.netIsolated?'#f87171':'#34d399'};">${posture}</strong> • Network: <strong>${state.netIsolated?'Isolated':'Online'}</strong> • Trap: <strong>${state.honeyArmed?'Armed':'Standby'}</strong> • Sensor: <strong>${state.enforceMode?'Enforce':'Audit'}</strong>`;}window.__EDR_CONTAINMENT_STATE__={host:h,net:state.netIsolated?'ISOLATED':'CONNECTED',trap:state.honeyArmed?'ARMED':'STANDBY',sensor:state.enforceMode?'ENFORCE':'AUDIT'};grid.querySelectorAll('[data-ct]').forEach(b=>{b.addEventListener('click',()=>{const k=b.getAttribute('data-ct');state[k]=!state[k];renderTower();});});}const origOpen=window.open;if(!window.__EDR_DOSSIER_HOOKED__){window.__EDR_DOSSIER_HOOKED__=true;window.open=function(url,name,specs){const w=origOpen.call(this,url||'',name,specs);if(w&&(!url||url==='')){const st=window.__EDR_CONTAINMENT_STATE__||{host:hostName(),net:'CONNECTED',trap:'ARMED',sensor:'ENFORCE'};setTimeout(()=>{try{const sec=w.document.createElement('div');sec.className='box';sec.style.cssText='border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-top:16px;background:#f8fafc;';sec.innerHTML='<strong>4. Endpoint Containment & Sensor State</strong><br/>Endpoint: <strong>'+st.host+'</strong> &nbsp;|&nbsp; Network: <strong>'+st.net+'</strong> &nbsp;|&nbsp; Honeytoken: <strong>'+st.trap+'</strong> &nbsp;|&nbsp; Sensor Policy: <strong>'+st.sensor+'</strong>';if(w.document.body)w.document.body.appendChild(sec);}catch(_){}},60); }return w;};}document.addEventListener('change',renderTower);window.addEventListener('load',()=>setTimeout(renderTower,300));})();</script>
-<section id="hash-chain-lab-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(52,211,153,0.34);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#34d399;">Cryptographic Audit & Integrity Lab</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Live SHA-256 Chain Verifier & Tamper Simulation</h3></div><span id="hcl-status-pill" style="padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:12px;font-weight:700;">CHAIN: VERIFIED</span></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><button id="hcl-verify-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #10b981;background:#059669;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Verify Hash Chain</button><button id="hcl-tamper-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #ef4444;background:rgba(127,29,29,0.55);color:#fca5a5;font-size:12px;font-weight:600;cursor:pointer;">Simulate Log Tamper</button><button id="hcl-reseal-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #38bdf8;background:rgba(12,74,110,0.55);color:#7dd3fc;font-size:12px;font-weight:600;cursor:pointer;">Re-Seal Chain</button></div><div id="hcl-output" style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-family:Consolas,monospace;font-size:12px;color:#cbd5e1;line-height:1.55;">Genesis Block [SHA-256]: 8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4 • Linkage: INTACT</div></section><script>(function(){let tampered=false;function hostName(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function setUi(mode,msg){const pill=document.getElementById('hcl-status-pill');const out=document.getElementById('hcl-output');const h=hostName();if(pill){if(mode==='tampered'){pill.textContent='CHAIN: TAMPERED';pill.style.background='rgba(239,68,68,0.2)';pill.style.color='#fca5a5';}else{pill.textContent='CHAIN: VERIFIED';pill.style.background='rgba(16,185,129,0.16)';pill.style.color='#6ee7b7';}}if(out){const ts=new Date().toLocaleTimeString();out.innerHTML=`<div>[${ts}] Endpoint: <strong>${h}</strong> • ${msg}</div>`;}}const vBtn=document.getElementById('hcl-verify-btn');const tBtn=document.getElementById('hcl-tamper-btn');const rBtn=document.getElementById('hcl-reseal-btn');if(vBtn)vBtn.addEventListener('click',()=>setUi(tampered?'tampered':'verified',tampered?'<span style="color:#fca5a5;">INTEGRITY ALERT: Hash mismatch detected on telemetry block #04!</span>':'<span style="color:#6ee7b7;">All linked telemetry hashes match previous block digests (SHA-256 verified).</span>'));if(tBtn)tBtn.addEventListener('click',()=>{tampered=true;setUi('tampered','<span style="color:#fca5a5;">SIMULATED TAMPER: Event payload altered in-flight -> Previous-hash chain broken!</span>');});if(rBtn)rBtn.addEventListener('click',()=>{tampered=false;setUi('verified','<span style="color:#7dd3fc;">CHAIN RE-SEALED: Fresh cryptographic checkpoint committed and verified.</span>');});})();</script>
-<section id="ioc-timeline-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(129,140,248,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#818cf8;">Chronological Forensics & Signal Correlation</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Live Incident Timeline & IOC Correlator</h3></div><div style="display:flex;flex-wrap:wrap;gap:6px;"><button class="tl-filter" data-f="ALL" type="button" style="padding:5px 10px;border-radius:7px;border:1px solid rgba(129,140,248,0.5);background:rgba(79,70,229,0.25);color:#e0e7ff;font-size:12px;cursor:pointer;">All</button><button class="tl-filter" data-f="PROCESS" type="button" style="padding:5px 10px;border-radius:7px;border:1px solid rgba(148,163,184,0.3);background:rgba(30,41,59,0.7);color:#cbd5e1;font-size:12px;cursor:pointer;">Process</button><button class="tl-filter" data-f="DECEPTION" type="button" style="padding:5px 10px;border-radius:7px;border:1px solid rgba(148,163,184,0.3);background:rgba(30,41,59,0.7);color:#cbd5e1;font-size:12px;cursor:pointer;">Deception</button><button class="tl-filter" data-f="RESPONSE" type="button" style="padding:5px 10px;border-radius:7px;border:1px solid rgba(148,163,184,0.3);background:rgba(30,41,59,0.7);color:#cbd5e1;font-size:12px;cursor:pointer;">Response</button><button id="tl-add-btn" type="button" style="padding:5px 11px;border-radius:7px;border:1px solid #10b981;background:#059669;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">+ Inject Correlated Event</button></div></div><div id="tl-list" style="display:flex;flex-direction:column;gap:8px;"></div><div id="tl-inspector" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Select any timeline event to inspect correlated IOC, MITRE technique, and chain context.</div></section><script>(function(){let activeFilter='ALL';const events=[{t:'02:01:10',cat:'PROCESS',ioc:'powershell.exe -nop -w hidden',mitre:'T1059.001',detail:'Suspicious script interpreter spawned from shell lineage.'},{t:'02:01:28',cat:'DECEPTION',ioc:'decoy_creds.kdbx',mitre:'T1003',detail:'Honeytoken decoy file touched during post-execution activity.'},{t:'02:01:44',cat:'RESPONSE',ioc:'SOAR: Ransomware Containment',mitre:'Containment',detail:'Automated playbook steps executed and SHA-256 chain sealed.'}];function renderTimeline(){const list=document.getElementById('tl-list');if(!list)return;const rows=events.filter(e=>activeFilter==='ALL'||e.cat===activeFilter);list.innerHTML=rows.map((e,idx)=>{const col=e.cat==='DECEPTION'?'#f87171':(e.cat==='PROCESS'?'#fbbf24':'#34d399');return `<button type="button" data-tl="${idx}" style="text-align:left;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);color:#f8fafc;"><span><strong style="color:#94a3b8;">[${e.t}]</strong> <span style="color:${col};font-weight:700;">${e.cat}</span> - <code>${e.ioc}</code></span><span style="font-size:11px;color:#818cf8;font-weight:700;">${e.mitre}</span></button>`;}) .join('')||'<div style="font-size:12px;color:#94a3b8;">No events match this filter.</div>';list.querySelectorAll('[data-tl]').forEach(btn=>{btn.addEventListener('click',()=>{const visible=events.filter(e=>activeFilter==='ALL'||e.cat===activeFilter);const item=visible[Number(btn.getAttribute('data-tl'))];const insp=document.getElementById('tl-inspector');if(insp&&item)insp.innerHTML=`<strong style="color:#a5b4fc;">[${item.t}] ${item.cat} (${item.mitre})</strong> • IOC: <code>${item.ioc}</code> - ${item.detail}`;});});}document.querySelectorAll('.tl-filter').forEach(b=>{b.addEventListener('click',()=>{activeFilter=b.getAttribute('data-f')||'ALL';renderTimeline();});});const addBtn=document.getElementById('tl-add-btn');if(addBtn)addBtn.addEventListener('click',()=>{const now=new Date().toTimeString().slice(0,8);events.unshift({t:now,cat:'RESPONSE',ioc:'SHA-256 Chain Checkpoint #'+(events.length+1),mitre:'Forensic Seal',detail:'Correlated live alert with cryptographic audit digest.'});renderTimeline();});window.addEventListener('load',()=>setTimeout(renderTimeline,300));})();</script>
-<section id="alert-triage-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(251,146,60,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fb923c;">SOC Analyst Queue & Noise Reduction</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Alert Triage & False-Positive Queue</h3></div><span id="at-counts" style="padding:5px 12px;border-radius:999px;background:rgba(251,146,60,0.14);color:#fdba74;font-size:12px;font-weight:700;">Open: 3 | TP: 0 | FP: 0</span></div><div id="at-queue" style="display:flex;flex-direction:column;gap:8px;"></div><div id="at-audit" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Triage alerts as True Positive (escalate) or False Positive (dismiss noise).</div></section><script>(function(){const alerts=[{id:'ALR-104',title:'Honeytoken Decoy Access (decoy_creds.kdbx)',sev:'CRITICAL',status:'OPEN'},{id:'ALR-105',title:'Encoded PowerShell Child Process (PID 9128)',sev:'HIGH',status:'OPEN'},{id:'ALR-106',title:'Unsigned Utility Spawned in Temp Path',sev:'MEDIUM',status:'OPEN'}];function renderTriage(){const q=document.getElementById('at-queue');const c=document.getElementById('at-counts');if(!q)return;const openCnt=alerts.filter(a=>a.status==='OPEN').length;const tpCnt=alerts.filter(a=>a.status==='TRUE POSITIVE').length;const fpCnt=alerts.filter(a=>a.status==='FALSE POSITIVE').length;if(c)c.textContent=`Open: ${openCnt} | TP: ${tpCnt} | FP: ${fpCnt}`;q.innerHTML=alerts.map((a,i)=>{const badgeCol=a.status==='TRUE POSITIVE'?'#f87171':(a.status==='FALSE POSITIVE'?'#94a3b8':'#fbbf24');return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div><strong style="color:#f8fafc;">${a.id}</strong> - <span>${a.title}</span> <span style="margin-left:6px;font-size:11px;font-weight:700;color:${badgeCol};">[${a.status}]</span></div><div style="display:flex;gap:6px;"><button type="button" data-at-tp="${i}" style="padding:4px 9px;border-radius:6px;border:1px solid #ef4444;background:rgba(127,29,29,0.5);color:#fca5a5;font-size:11px;font-weight:600;cursor:pointer;">True Positive</button><button type="button" data-at-fp="${i}" style="padding:4px 9px;border-radius:6px;border:1px solid #64748b;background:rgba(30,41,59,0.85);color:#cbd5e1;font-size:11px;font-weight:600;cursor:pointer;">False Positive</button></div></div>`;}).join('');q.querySelectorAll('[data-at-tp]').forEach(b=>b.addEventListener('click',()=>{const item=alerts[Number(b.getAttribute('data-at-tp'))];if(item){item.status='TRUE POSITIVE';renderTriage();const aud=document.getElementById('at-audit');if(aud)aud.innerHTML=`Escalated <strong style="color:#fca5a5;">${item.id}</strong> (${item.title}) as <strong>TRUE POSITIVE</strong>.`;}}));q.querySelectorAll('[data-at-fp]').forEach(b=>b.addEventListener('click',()=>{const item=alerts[Number(b.getAttribute('data-at-fp'))];if(item){item.status='FALSE POSITIVE';renderTriage();const aud=document.getElementById('at-audit');if(aud)aud.innerHTML=`Dismissed <strong style="color:#cbd5e1;">${item.id}</strong> (${item.title}) as <strong>FALSE POSITIVE</strong> noise.`;}}));}window.addEventListener('load',()=>setTimeout(renderTriage,300));})();</script>
-<section id="ueba-drift-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(192,132,252,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#c084fc;">User & Entity Behavior Analytics (UEBA)</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Insider Threat & Privilege Drift Score Engine</h3></div><span id="ueba-host-pill" style="padding:5px 12px;border-radius:999px;background:rgba(192,132,252,0.16);color:#e9d5ff;font-size:12px;font-weight:700;">Host: DESKTOP-AVQ86GJ</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px;"><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(192,132,252,0.28);"><div style="font-size:11px;color:#94a3b8;">Behavioral Risk Score</div><div id="ueba-score" style="font-size:22px;font-weight:800;color:#fb923c;margin-top:3px;">74 / 100</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">Privilege State</div><div id="ueba-priv" style="font-size:14px;font-weight:700;color:#fbbf24;margin-top:5px;">STANDARD → ELEVATED</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">Off-Hours & Anomalies</div><div id="ueba-signals" style="font-size:14px;font-weight:700;color:#38bdf8;margin-top:5px;">2 Drift Signals</div></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><button id="ueba-sim-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #a855f7;background:#7e22ce;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Simulate Privilege Drift</button><button id="ueba-reset-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #475569;background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;">Reset Baseline</button></div><div id="ueba-note" style="padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Baseline tracks non-standard session elevation, script spikes, and off-hours telemetry bursts.</div></section><script>(function(){let drifted=false;function hostName(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function renderUeba(){const h=hostName();const pill=document.getElementById('ueba-host-pill');const sc=document.getElementById('ueba-score');const pr=document.getElementById('ueba-priv');const sg=document.getElementById('ueba-signals');const nt=document.getElementById('ueba-note');if(pill)pill.textContent='Host: '+h;if(sc){sc.textContent=drifted?'93 / 100':'74 / 100';sc.style.color=drifted?'#f87171':'#fb923c';}if(pr){pr.textContent=drifted?'ADMIN TOKEN DRIFT':'STANDARD → ELEVATED';pr.style.color=drifted?'#f87171':'#fbbf24';}if(sg){sg.textContent=drifted?'4 Drift Signals':'2 Drift Signals';}if(nt){nt.innerHTML=drifted?`<strong>[${h}] HIGH DRIFT:</strong> Unusual token elevation + off-hours execution burst detected; recommend host isolation & session review.`:`<strong>[${h}] BASELINE:</strong> Monitoring privilege transitions, off-hours logins, and process lineage drift.`;}}const sim=document.getElementById('ueba-sim-btn');const rst=document.getElementById('ueba-reset-btn');if(sim)sim.addEventListener('click',()=>{drifted=true;renderUeba();});if(rst)rst.addEventListener('click',()=>{drifted=false;renderUeba();});document.addEventListener('change',renderUeba);window.addEventListener('load',()=>setTimeout(renderUeba,300));})();</script>
-<section id="honeytoken-vault-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(56,189,248,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#38bdf8;">Active Deception & High-Fidelity Traps</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Active Honeytoken Decoy & Canaries Vault</h3></div><span id="ht-vault-badge" style="padding:5px 12px;border-radius:999px;background:rgba(56,189,248,0.16);color:#7dd3fc;font-size:12px;font-weight:700;">3 Canaries Armed</span></div><div id="ht-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px;"></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><button id="ht-reset-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #0284c7;background:#0369a1;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Re-Arm All Canaries</button></div><div id="ht-alert-box" style="padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Planted decoys monitor unauthorized touch/read events with near-zero false positives.</div></section><script>(function(){const decoys=[{name:'decoy_creds.kdbx',loc:'C:\Users\Public\Vault\',touched:false,note:'Password vault decoy touched; high-confidence credential access trap.'},{name:'aws_prod_keys.env',loc:'D:\Backups\Config\',touched:false,note:'Fake cloud secret file accessed; probable lateral/exfil recon.'},{name:'payroll_2026_backup.xlsx',loc:'C:\Shares\Finance\',touched:false,note:'Sensitive finance decoy opened; ransomware/staging indicator.'}];function hostName(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function renderVault(){const list=document.getElementById('ht-list');const badge=document.getElementById('ht-vault-badge');const box=document.getElementById('ht-alert-box');if(!list)return;const h=hostName();const triggered=decoys.filter(d=>d.touched).length;if(badge){badge.textContent=triggered>0?`${triggered} Trap(s) Triggered`:'3 Canaries Armed';badge.style.background=triggered>0?'rgba(239,68,68,0.2)':'rgba(56,189,248,0.16)';badge.style.color=triggered>0?'#fca5a5':'#7dd3fc';}list.innerHTML=decoys.map((d,i)=>{const col=d.touched?'#f87171':'#38bdf8';return `<div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid ${col};"><div style="font-size:13px;font-weight:700;color:#f8fafc;">${d.name}</div><div style="font-size:11px;color:#94a3b8;margin:2px 0 8px;">${d.loc} • <span style="color:${col};font-weight:700;">${d.touched?'TRIGGERED':'ARMED'}</span></div><button type="button" data-ht="${i}" style="padding:5px 10px;border-radius:7px;border:1px solid ${col};background:rgba(15,23,42,0.95);color:${col};font-size:11px;font-weight:600;cursor:pointer;">Simulate Touch</button></div>`;}).join('');if(box){box.innerHTML=triggered>0?`<strong style="color:#fca5a5;">[${h}] DECEPTION ALERT:</strong> ${triggered} honeytoken canary triggered-correlate with process lineage and isolate host if needed.`:`<strong>[${h}] VAULT READY:</strong> All decoy canaries armed and watching for unauthorized access.`;}list.querySelectorAll('[data-ht]').forEach(b=>b.addEventListener('click',()=>{const item=decoys[Number(b.getAttribute('data-ht'))];if(item){item.touched=true;renderVault();const boxNow=document.getElementById('ht-alert-box');if(boxNow)boxNow.innerHTML=`<strong style="color:#fca5a5;">TRAP FIRED (${item.name}):</strong> ${item.note} <span style="color:#7dd3fc;">[${h}]</span>`;}}));}const rst=document.getElementById('ht-reset-btn');if(rst)rst.addEventListener('click',()=>{decoys.forEach(d=>d.touched=false);renderVault();});document.addEventListener('change',renderVault);window.addEventListener('load',()=>setTimeout(renderVault,300));})();</script>
-<section id="soar-ledger-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(52,211,153,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#34d399;">Automated Governance & Safe Recovery</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Autonomous SOAR Decision & Rollback Ledger</h3></div><span id="sl-badge" style="padding:5px 12px;border-radius:999px;background:rgba(52,211,153,0.16);color:#6ee7b7;font-size:12px;font-weight:700;">3 Policy Decisions</span></div><div id="sl-rows" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div><div id="sl-audit" style="padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Every SOAR action records confidence, trigger rationale, and instant rollback capability.</div></section><script>(function(){const entries=[{id:'ACT-01',action:'Isolate Endpoint Network',conf:'96%',reason:'Honeytoken + privilege drift correlation',state:'APPLIED'},{id:'ACT-02',action:'Terminate Encoded PowerShell Child',conf:'92%',reason:'Suspicious lineage PID 9128',state:'APPLIED'},{id:'ACT-03',action:'Commit SHA-256 Chain Checkpoint',conf:'99%',reason:'Pre-containment forensic seal',state:'APPLIED'}];function renderLedger(){const wrap=document.getElementById('sl-rows');const badge=document.getElementById('sl-badge');if(!wrap)return;const applied=entries.filter(e=>e.state==='APPLIED').length;if(badge)badge.textContent=`${applied} Active / ${entries.length} Logged`;wrap.innerHTML=entries.map((e,i)=>{const active=e.state==='APPLIED';const col=active?'#34d399':'#fbbf24';return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:13px;"><strong style="color:#f8fafc;">${e.id}: ${e.action}</strong> <span style="color:#94a3b8;">(${e.reason} • Conf: ${e.conf})</span> <span style="margin-left:6px;font-size:11px;font-weight:700;color:${col};">[${e.state}]</span></div><button type="button" data-sl="${i}" style="padding:4px 10px;border-radius:6px;border:1px solid ${active?'#f59e0b':'#10b981'};background:rgba(15,23,42,0.95);color:${active?'#fcd34d':'#6ee7b7'};font-size:11px;font-weight:600;cursor:pointer;">${active?'Rollback Action':'Re-Apply Action'}</button></div>`;}).join('');wrap.querySelectorAll('[data-sl]').forEach(b=>b.addEventListener('click',()=>{const item=entries[Number(b.getAttribute('data-sl'))];if(item){item.state=item.state==='APPLIED'?'ROLLED BACK':'APPLIED';renderLedger();const aud=document.getElementById('sl-audit');if(aud)aud.innerHTML=`<strong>${item.id} (${item.action})</strong> is now <strong style="color:${item.state==='APPLIED'?'#6ee7b7':'#fcd34d'};">${item.state}</strong> in the immutable audit ledger.`;}}));}window.addEventListener('load',()=>setTimeout(renderLedger,300));})();</script>
-<section id="blast-radius-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(251,113,133,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fb7185;">Post-Exploitation & Spread Containment</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Lateral Movement & Blast Radius Map</h3></div><span id="br-status-badge" style="padding:5px 12px;border-radius:999px;background:rgba(251,113,133,0.16);color:#fda4af;font-size:12px;font-weight:700;">3 Adjacent Paths Exposed</span></div><div id="br-paths" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px;"></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><button id="br-contain-all" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #e11d48;background:#be123c;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Contain Full Blast Radius</button><button id="br-reset-paths" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #475569;background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;">Simulate Lateral Exposure</button></div><div id="br-summary" style="padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Tracks SMB, RDP, and session spread paths from the active endpoint to adjacent hosts.</div></section><script>(function(){const paths=[{target:'SRV-FINANCE-01',proto:'SMB / 445',risk:'HIGH EXPOSURE',blocked:false},{target:'WKSTN-HR-04',proto:'RDP / 3389',risk:'MEDIUM EXPOSURE',blocked:false},{target:'AD-AUTH-NODE',proto:'Kerberos / Session',risk:'CRITICAL PATH',blocked:false}];function hostName(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function renderBlast(){const wrap=document.getElementById('br-paths');const badge=document.getElementById('br-status-badge');const sum=document.getElementById('br-summary');if(!wrap)return;const h=hostName();const openCnt=paths.filter(p=>!p.blocked).length;if(badge){badge.textContent=openCnt>0?`${openCnt} Adjacent Path(s) Exposed`:'Blast Radius Contained';badge.style.background=openCnt>0?'rgba(251,113,133,0.16)':'rgba(16,185,129,0.16)';badge.style.color=openCnt>0?'#fda4af':'#6ee7b7';}wrap.innerHTML=paths.map((p,i)=>{const col=p.blocked?'#34d399':'#fb7185';return `<div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid ${col};"><div style="font-size:13px;font-weight:700;color:#f8fafc;">${h} → ${p.target}</div><div style="font-size:11px;color:#94a3b8;margin:3px 0 8px;">${p.proto} • <span style="color:${col};font-weight:700;">${p.blocked?'BLOCKED / CONTAINED':p.risk}</span></div><button type="button" data-br="${i}" style="padding:5px 10px;border-radius:7px;border:1px solid ${col};background:rgba(15,23,42,0.95);color:${col};font-size:11px;font-weight:600;cursor:pointer;">${p.blocked?'Unblock Path':'Block Path'}</button></div>`;}).join('');if(sum){sum.innerHTML=openCnt>0?`<strong style="color:#fda4af;">[${h}] SPREAD RISK:</strong> ${openCnt} lateral path(s) remain reachable-restrict SMB/RDP/session hops to shrink blast radius.`:`<strong style="color:#6ee7b7;">[${h}] CONTAINED:</strong> All lateral movement paths from this host are blocked.`;}wrap.querySelectorAll('[data-br]').forEach(b=>b.addEventListener('click',()=>{const item=paths[Number(b.getAttribute('data-br'))];if(item){item.blocked=!item.blocked;renderBlast();}}));}const cBtn=document.getElementById('br-contain-all');const rBtn=document.getElementById('br-reset-paths');if(cBtn)cBtn.addEventListener('click',()=>{paths.forEach(p=>p.blocked=true);renderBlast();});if(rBtn)rBtn.addEventListener('click',()=>{paths.forEach(p=>p.blocked=false);renderBlast();});document.addEventListener('change',renderBlast);window.addEventListener('load',()=>setTimeout(renderBlast,300));})();</script>
-<section id="ransomware-guard-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(245,158,11,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24;">Impact Prevention & Recovery Readiness</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Ransomware & Shadow-Copy / Backup Guard</h3></div><span id="rg-status-badge" style="padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:12px;font-weight:700;">SHADOW COPIES: PROTECTED</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;"><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">VSS / Shadow Copy Guard</div><div id="rg-vss" style="font-size:14px;font-weight:700;color:#34d399;margin-top:4px;">LOCKED (vssadmin guarded)</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">File Encryption Rate</div><div id="rg-rate" style="font-size:14px;font-weight:700;color:#38bdf8;margin-top:4px;">0 files/sec (Normal)</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">Immutable Backup Target</div><div id="rg-bkp" style="font-size:14px;font-weight:700;color:#c084fc;margin-top:4px;">WORM SNAPSHOT READY</div></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><button id="rg-sim-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #f59e0b;background:rgba(120,53,15,0.65);color:#fde68a;font-size:12px;font-weight:600;cursor:pointer;">Simulate Encryption Spike</button><button id="rg-lock-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #10b981;background:#059669;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Freeze & Protect Snapshots</button></div><div id="rg-note" style="padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Monitors rapid file entropy/rename bursts and blocks unauthorized shadow-copy deletion attempts.</div></section><script>(function(){let spike=false;function hostName(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function renderGuard(){const h=hostName();const badge=document.getElementById('rg-status-badge');const vss=document.getElementById('rg-vss');const rate=document.getElementById('rg-rate');const bkp=document.getElementById('rg-bkp');const note=document.getElementById('rg-note');if(badge){badge.textContent=spike?'ENCRYPTION SPIKE DETECTED':'SHADOW COPIES: PROTECTED';badge.style.background=spike?'rgba(239,68,68,0.2)':'rgba(16,185,129,0.16)';badge.style.color=spike?'#fca5a5':'#6ee7b7';}if(vss){vss.textContent=spike?'DELETE ATTEMPT BLOCKED':'LOCKED (vssadmin guarded)';vss.style.color=spike?'#f87171':'#34d399';}if(rate){rate.textContent=spike?'48 files/sec (HIGH ENTROPY)':'0 files/sec (Normal)';rate.style.color=spike?'#f87171':'#38bdf8';}if(bkp){bkp.textContent=spike?'RECOVERY POINT PINNED':'WORM SNAPSHOT READY';}if(note){note.innerHTML=spike?`<strong style="color:#fca5a5;">[${h}] RANSOMWARE GUARD ACTIVE:</strong> Blocked shadow-copy purge attempt and pinned clean recovery snapshot.`:`<strong>[${h}] GUARD READY:</strong> Shadow copies locked and clean recovery snapshots verified.`;}}const sim=document.getElementById('rg-sim-btn');const lock=document.getElementById('rg-lock-btn');if(sim)sim.addEventListener('click',()=>{spike=true;renderGuard();});if(lock)lock.addEventListener('click',()=>{spike=false;renderGuard();});document.addEventListener('change',renderGuard);window.addEventListener('load',()=>setTimeout(renderGuard,300));})();</script>
-<section id="soc-sla-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(56,189,248,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#38bdf8;">SOC Operations & Governance KPIs</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">SOC SLA & MTTC Live Tracker</h3></div><span id="sla-badge" style="padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:12px;font-weight:700;">SLA COMPLIANT (99.2%)</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px;"><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">Mean Time to Detect (MTTD)</div><div id="sla-mttd" style="font-size:16px;font-weight:700;color:#38bdf8;margin-top:4px;">18 sec</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">Mean Time to Contain (MTTC)</div><div id="sla-mttc" style="font-size:16px;font-weight:700;color:#34d399;margin-top:4px;">42 sec</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">P1 Containment Target</div><div id="sla-target" style="font-size:16px;font-weight:700;color:#c084fc;margin-top:4px;">&lt; 120 sec (Within SLA)</div></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><button id="sla-boost-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #10b981;background:#059669;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Boost Automated Containment</button><button id="sla-reset-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #475569;background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;">Reset Baseline Metrics</button></div><div id="sla-note" style="padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Tracks detection-to-containment velocity against Tier-3 SOC service-level targets.</div></section><script>(function(){let boosted=false;function renderSla(){const badge=document.getElementById('sla-badge');const mttd=document.getElementById('sla-mttd');const mttc=document.getElementById('sla-mttc');const tgt=document.getElementById('sla-target');const note=document.getElementById('sla-note');if(!mttc)return;if(badge){badge.textContent=boosted?'PEAK VELOCITY (99.8% SLA)':'SLA COMPLIANT (99.2%)';}if(mttd){mttd.textContent=boosted?'11 sec':'18 sec';}if(mttc){mttc.textContent=boosted?'19 sec':'42 sec';}if(tgt){tgt.textContent=boosted?'&lt; 120 sec (EXCEEDS SLA)':'&lt; 120 sec (Within SLA)';}if(note){note.innerHTML=boosted?'<strong style="color:#6ee7b7;">SOAR ACCELERATION ACTIVE:</strong> Automated containment reduced MTTC to 19s with zero SLA breach risk.':'<strong>BASELINE SLA:</strong> Detection and containment timings remain comfortably inside P1 thresholds.';}}const bBtn=document.getElementById('sla-boost-btn');const rBtn=document.getElementById('sla-reset-btn');if(bBtn)bBtn.addEventListener('click',()=>{boosted=true;renderSla();});if(rBtn)rBtn.addEventListener('click',()=>{boosted=false;renderSla();});window.addEventListener('load',()=>setTimeout(renderSla,300));})();</script>
-\n
-
-
-
-
-
-
-<!-- SOC_10_10_WORKBENCH_START -->
-<style id="soc-10-10-style">
-  #soc-10-10-root, #soc-10-10-root * { box-sizing: border-box; }
-  #soc-10-10-root {
-    max-width: 1440px;
-    margin: 20px auto 64px;
-    padding: 20px;
-    background: #070d19;
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    border-radius: 16px;
-    color: #e2e8f0;
-    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    position: relative;
-    z-index: 2;
-    clear: both;
-  }
-  .s10-header {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(148,163,184,0.16);
-    margin-bottom: 16px;
-  }
-  .s10-title { margin: 0; font-size: 17px; font-weight: 700; color: #f8fafc; }
-  .s10-sub { margin: 3px 0 0; font-size: 12px; color: #94a3b8; }
-  .s10-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-  .s10-tab {
-    padding: 7px 13px; border-radius: 8px; cursor: pointer;
-    border: 1px solid rgba(148,163,184,0.24); background: #0f172a;
-    color: #cbd5e1; font-size: 12px; font-weight: 600;
-  }
-  .s10-tab.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
-  .s10-kpis {
-    display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr));
-    gap: 12px; margin-bottom: 16px;
-  }
-  @media (max-width: 900px) { .s10-kpis { grid-template-columns: repeat(2, 1fr); } }
-  .s10-kpi {
-    background: #0f172a; border: 1px solid rgba(148,163,184,0.16);
-    border-radius: 12px; padding: 12px 14px;
-  }
-  .s10-kpi-l { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; }
-  .s10-kpi-v { font-size: 18px; font-weight: 700; color: #f8fafc; margin-top: 4px; }
-  .s10-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
-  @media (max-width: 980px) { .s10-grid { grid-template-columns: 1fr; } }
-  .s10-card {
-    background: #0f172a; border: 1px solid rgba(148,163,184,0.16);
-    border-radius: 12px; padding: 14px; min-width: 0;
-  }
-  .s10-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .s10-pill {
-    padding: 4px 9px; border-radius: 6px; cursor: pointer;
-    border: 1px solid rgba(148,163,184,0.22); background: #070d19;
-    color: #cbd5e1; font-size: 11px;
-  }
-  .s10-pill.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
-  .s10-input {
-    width: 100%; padding: 8px 11px; border-radius: 8px; margin-bottom: 10px;
-    border: 1px solid rgba(148,163,184,0.24); background: #070d19;
-    color: #f8fafc; font-size: 12px;
-  }
-  .s10-list { display: flex; flex-direction: column; gap: 7px; max-height: 270px; overflow: auto; }
-  .s10-row {
-    padding: 9px 11px; border-radius: 8px; background: #070d19;
-    border: 1px solid rgba(148,163,184,0.14); font-size: 12px; cursor: pointer;
-    overflow-wrap: anywhere;
-  }
-  .s10-row:hover { border-color: #38bdf8; }
-  .s10-json {
-    margin: 0; padding: 12px; border-radius: 8px; background: #050912;
-    border: 1px solid rgba(148,163,184,0.16); color: #93c5fd;
-    font-size: 11.5px; white-space: pre-wrap; overflow-wrap: anywhere;
-    max-height: 330px; overflow: auto;
-  }
-  .s10-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
-  .s10-node {
-    padding: 7px 10px; border-radius: 8px; background: #070d19;
-    border: 1px solid #38bdf8; font-size: 11.5px;
-  }
-  .s10-node.alert { border-color: #f87171; color: #fecaca; }
-  .s10-btn {
-    padding: 6px 12px; border-radius: 7px; border: 1px solid #10b981;
-    background: #065f46; color: #ecfdf5; font-size: 12px; font-weight: 600; cursor: pointer;
-  }
-  /* Global anti-overlap & hash wrapping */
-  code, pre, [class*="hash"], .mono { overflow-wrap: anywhere !important; word-break: break-word !important; }
-</style>
-
-<section id="soc-10-10-root">
-  <div class="s10-header">
-    <div>
-      <h2 class="s10-title">SOC Command Workbench (v4.4.0 Enterprise)</h2>
-      <p class="s10-sub">Unified Telemetry Inspector · Parent-Child Lineage · Blind-Spot Audit · Sigma Engine · SHA-256 Chain</p>
-    </div>
-    <div class="s10-tabs" id="s10-tabs">
-      <button type="button" class="s10-tab active" data-v="inspector">EID Inspector</button>
-      <button type="button" class="s10-tab" data-v="lineage">Process Lineage</button>
-      <button type="button" class="s10-tab" data-v="blindspot">Blind-Spot Audit</button>
-      <button type="button" class="s10-tab" data-v="sigma">Sigma Rules</button>
-      <button type="button" class="s10-tab" data-v="evidence">Evidence Chain</button>
-    </div>
-  </div>
-
-  <div class="s10-kpis">
-    <div class="s10-kpi"><div class="s10-kpi-l">Sysmon Profiles</div><div class="s10-kpi-v">13 EIDs</div></div>
-    <div class="s10-kpi"><div class="s10-kpi-l">Lineage Chains</div><div class="s10-kpi-v">3 Active</div></div>
-    <div class="s10-kpi"><div class="s10-kpi-l">Blind Spots</div><div class="s10-kpi-v">2 Critical</div></div>
-    <div class="s10-kpi"><div class="s10-kpi-l">Custody Status</div><div class="s10-kpi-v" id="s10-kpi-chain">VERIFIED</div></div>
-  </div>
-
-  <div class="s10-grid">
-    <div class="s10-card" id="s10-stage"></div>
-    <div class="s10-card">
-      <div class="s10-kpi-l" style="margin-bottom:8px;">Forensic JSON Payload</div>
-      <pre class="s10-json" id="s10-json"></pre>
-    </div>
-  </div>
-</section>
-
-<script id="soc-10-10-script">
+<script id="neon-soc-js">
 (function(){
-  if (window.__s10Init) return; window.__s10Init = true;
+  if (window.__nsInit) return; window.__nsInit = true;
+  const clock = document.getElementById("ns-clock");
+  if (clock) clock.textContent = new Date().toLocaleString();
 
-  // Hide leaked orphan text nodes from broken legacy injections
-  document.querySelectorAll("body *").forEach(el => {
-    if (el.closest("#soc-10-10-root")) return;
-    if (el.children.length === 0 && /exportDossier|win\.document\.close/i.test(el.textContent || "")) {
-      el.style.display = "none";
-    }
-  });
-
-  const EIDS = ["ALL","1","2","3","5","7","8","10","11","12-14","17-18","22","23","25"];
-  const EVENTS = [
-    {eid:"1",proc:"powershell.exe",cmd:"-nop -w hidden -enc SQBFAFgA",mitre:"T1059.001",sev:"HIGH"},
-    {eid:"2",proc:"attrib.exe",cmd:"CreationUtcTime modified",mitre:"T1070.006",sev:"MED"},
-    {eid:"3",proc:"msedge.exe",cmd:"185.220.101.4:443 outbound",mitre:"T1071.001",sev:"MED"},
-    {eid:"5",proc:"mimikatz.exe",cmd:"ExitCode 0x1",mitre:"T1003.001",sev:"HIGH"},
-    {eid:"7",proc:"rundll32.exe",cmd:"Loaded amsi.dll",mitre:"T1562.001",sev:"LOW"},
-    {eid:"8",proc:"svchost.exe",cmd:"CreateRemoteThread -> explorer.exe",mitre:"T1055.002",sev:"CRIT"},
-    {eid:"10",proc:"lsass_dump.exe",cmd:"GrantedAccess 0x1010 on lsass.exe",mitre:"T1003.001",sev:"CRIT"},
-    {eid:"11",proc:"WINWORD.EXE",cmd:"Created decoy_creds.kdbx",mitre:"T1005",sev:"HIGH"},
-    {eid:"12-14",proc:"reg.exe",cmd:"HKLM\\...\\Run\\Updater",mitre:"T1547.001",sev:"HIGH"},
-    {eid:"17-18",proc:"rundll32.exe",cmd:"PipeConnected \\\\.\\pipe\\msagent",mitre:"T1570",sev:"CRIT"},
-    {eid:"22",proc:"curl.exe",cmd:"DNS c2-beacon.example-check.net",mitre:"T1071.004",sev:"HIGH"},
-    {eid:"23",proc:"cmd.exe",cmd:"FileDeleteArchived stage1.ps1",mitre:"T1070.004",sev:"HIGH"},
-    {eid:"25",proc:"dllhost.exe",cmd:"ProcessTampering hollowing",mitre:"T1055.012",sev:"CRIT"}
-  ];
-  const CHAINS = [
-    {id:"INC-440-1",risk:"HIGH",tactic:"Execution",nodes:["winword.exe (4112)","explorer.exe (1024)","powershell.exe (8840)","rundll32.exe (9316)"]},
-    {id:"INC-440-2",risk:"CRIT",tactic:"Defense Evasion",nodes:["services.exe (688)","svchost.exe (1492)","dllhost.exe (7720)","conhost.exe (7790)"]},
-    {id:"INC-440-3",risk:"MED",tactic:"Discovery",nodes:["cmd.exe (5204)","powershell.exe (6110)","whoami.exe (6402)","nltest.exe (6588)"]}
-  ];
-  const BLIND = [
-    {eid:"1",name:"Process Create",mitre:"T1059",status:"COVERED",note:"CommandLine & hashes enabled"},
-    {eid:"2",name:"File Creation Time",mitre:"T1070.006",status:"PARTIAL",note:"Temp installers excluded"},
-    {eid:"8",name:"CreateRemoteThread",mitre:"T1055.002",status:"COVERED",note:"Cross-process monitored"},
-    {eid:"10",name:"ProcessAccess (LSASS)",mitre:"T1003.001",status:"BLIND_SPOT",note:"Excluded in legacy config"},
-    {eid:"23",name:"File Delete Archived",mitre:"T1070.004",status:"PARTIAL",note:"High-risk paths only"},
-    {eid:"25",name:"Process Tampering",mitre:"T1055.012",status:"BLIND_SPOT",note:"Upgrade to Sysmon v15+"}
-  ];
-  const RULES = [
+  const SIGMA = [
     {id:"SIG-001",title:"Encoded PowerShell Execution",mitre:"T1059.001",hits:2},
     {id:"SIG-002",title:"LSASS Memory Read Attempt",mitre:"T1003.001",hits:1},
-    {id:"SIG-003",title:"Run Key Persistence Write",mitre:"T1547.001",hits:1},
-    {id:"SIG-004",title:"Archived File Deletion",mitre:"T1070.004",hits:1}
+    {id:"SIG-003",title:"Run Key Persistence Write",mitre:"T1547.001",hits:1}
+  ];
+  const LINEAGE = [
+    {id:"INC-440-1",chain:"winword.exe (4112) -> explorer.exe (1024) -> powershell.exe (8840)",risk:"HIGH"},
+    {id:"INC-440-2",chain:"services.exe (688) -> svchost.exe (1492) -> dllhost.exe (7720)",risk:"CRIT"}
+  ];
+  const EIDS = [
+    {eid:"1",proc:"powershell.exe",cmd:"-nop -w hidden -enc SQBFAFgA",mitre:"T1059.001"},
+    {eid:"8",proc:"svchost.exe",cmd:"CreateRemoteThread -> explorer.exe",mitre:"T1055.002"},
+    {eid:"10",proc:"lsass_dump.exe",cmd:"GrantedAccess 0x1010",mitre:"T1003.001"},
+    {eid:"23",proc:"cmd.exe",cmd:"FileDeleteArchived stage1.ps1",mitre:"T1070.004"}
+  ];
+  const BLIND = [
+    {eid:"1",name:"Process Create",status:"COVERED",note:"CommandLine & hashes enabled"},
+    {eid:"10",name:"ProcessAccess (LSASS)",status:"BLIND_SPOT",note:"Excluded in legacy config"},
+    {eid:"25",name:"Process Tampering",status:"BLIND_SPOT",note:"Upgrade to Sysmon v15+"}
   ];
   const CHAIN = [
-    {seq:1,ts:"12:14:02 UTC",event:"EID 1 powershell.exe encoded",prev:"GENESIS_0000",hash:"9f86d081884c7d659a2feaa0c55ad015"},
-    {seq:2,ts:"12:15:01 UTC",event:"EID 10 LSASS read flagged",prev:"9f86d081884c7d659a2feaa0c55ad015",hash:"4b227777d4dd1fc61c6f884f48641d02"},
-    {seq:3,ts:"12:15:46 UTC",event:"EID 23 Vault snapshot locked",prev:"4b227777d4dd1fc61c6f884f48641d02",hash:"e3b0c44298fc1c149afbf4c8996fb924"}
+    {seq:1,event:"EID 1 powershell.exe encoded",prev:"GENESIS_0000",hash:"9f86d081884c7d659a2feaa0c55ad015"},
+    {seq:2,event:"EID 10 LSASS read flagged",prev:"9f86d081884c7d659a2feaa0c55ad015",hash:"4b227777d4dd1fc61c6f884f48641d02"},
+    {seq:3,event:"EID 23 Vault snapshot locked",prev:"4b227777d4dd1fc61c6f884f48641d02",hash:"e3b0c44298fc1c149afbf4c8996fb924"}
   ];
 
-  let view = "inspector", eid = "ALL", q = "", cIdx = 0, bFilter = "ALL";
-  const stage = document.getElementById("s10-stage");
-  const jsonEl = document.getElementById("s10-json");
-  const showJson = o => { if (jsonEl) jsonEl.textContent = JSON.stringify(o, null, 2); };
-
-  function render() {
-    if (!stage) return;
-    if (view === "inspector") {
-      const rows = EVENTS.filter(x => (eid === "ALL" || x.eid === eid) && (!q || JSON.stringify(x).toLowerCase().includes(q)));
-      stage.innerHTML =
-        '<div class="s10-pills">' + EIDS.map(k => `<button type="button" class="s10-pill ${eid===k?"active":""}" data-eid="${k}">${k}</button>`).join("") + '</div>' +
-        `<input class="s10-input" id="s10-q" placeholder="Filter by process, MITRE, severity..." value="${q.replace(/"/g,"&quot;")}" />` +
-        '<div class="s10-list">' + (rows.map((r,i)=>`<div class="s10-row" data-r="${i}"><b>[EID ${r.eid}]</b> ${r.proc} — ${r.cmd} <span style="color:#38bdf8">(${r.mitre} · ${r.sev})</span></div>`).join("") || '<div class="s10-row">No matching events</div>') + '</div>';
-      stage.querySelectorAll("[data-eid]").forEach(b => b.onclick = () => { eid = b.dataset.eid; render(); });
-      const inp = stage.querySelector("#s10-q");
-      if (inp) inp.oninput = () => { q = inp.value.trim().toLowerCase(); render(); };
-      stage.querySelectorAll("[data-r]").forEach(el => el.onclick = () => showJson(rows[Number(el.dataset.r)]));
-      if (rows[0]) showJson(rows[0]);
-    } else if (view === "lineage") {
-      const c = CHAINS[cIdx] || CHAINS[0];
-      stage.innerHTML =
-        '<div class="s10-pills">' + CHAINS.map((x,i)=>`<button type="button" class="s10-pill ${i===cIdx?"active":""}" data-c="${i}">${x.id} (${x.risk})</button>`).join("") + '</div>' +
-        '<div class="s10-chain">' + c.nodes.map((n,i)=>`<div class="s10-node ${i>=2?"alert":""}">${n}</div>${i<c.nodes.length-1?'<span style="color:#64748b">→</span>':""}`).join("") + '</div>' +
-        `<div class="s10-row"><b>Tactic:</b> ${c.tactic}</div>`;
-      stage.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { cIdx = Number(b.dataset.c); render(); });
-      showJson(c);
-    } else if (view === "blindspot") {
-      const tabs = ["ALL","COVERED","PARTIAL","BLIND_SPOT"];
-      const rows = BLIND.filter(x => bFilter === "ALL" || x.status === bFilter);
-      stage.innerHTML =
-        '<div class="s10-pills">' + tabs.map(t=>`<button type="button" class="s10-pill ${bFilter===t?"active":""}" data-b="${t}">${t}</button>`).join("") + '</div>' +
-        '<div class="s10-list">' + rows.map((r,i)=>`<div class="s10-row" data-bi="${i}" style="display:flex;justify-content:space-between;gap:8px;"><div><b>[EID ${r.eid}]</b> ${r.name} (${r.mitre})</div><b>${r.status}</b></div>`).join("") + '</div>';
-      stage.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { bFilter = b.dataset.b; render(); });
-      stage.querySelectorAll("[data-bi]").forEach(el => el.onclick = () => showJson(rows[Number(el.dataset.bi)]));
-      if (rows[0]) showJson(rows[0]);
-    } else if (view === "sigma") {
-      const rows = RULES.filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
-      stage.innerHTML =
-        `<input class="s10-input" id="s10-sq" placeholder="Filter Sigma rule ID or MITRE..." value="${q.replace(/"/g,"&quot;")}" />` +
-        '<div class="s10-list">' + rows.map((r,i)=>`<div class="s10-row" data-si="${i}" style="display:flex;justify-content:space-between;gap:8px;"><div><b style="color:#c084fc">${r.id}</b> ${r.title} (${r.mitre})</div><b>${r.hits} hits</b></div>`).join("") + '</div>';
-      const inp = stage.querySelector("#s10-sq");
-      if (inp) inp.oninput = () => { q = inp.value.trim().toLowerCase(); render(); };
-      stage.querySelectorAll("[data-si]").forEach(el => el.onclick = () => showJson(rows[Number(el.dataset.si)]));
-      if (rows[0]) showJson(rows[0]);
-    } else {
-      stage.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-        '<div id="s10-ev-msg" style="font-size:12px;color:#6ee7b7;">Ready to verify SHA-256 chain</div>' +
-        '<button type="button" class="s10-btn" id="s10-verify">Verify Integrity</button></div>' +
-        '<div class="s10-list">' + CHAIN.map((c,i)=>`<div class="s10-row" data-ei="${i}"><b>#${c.seq}</b> ${c.event} <span style="color:#94a3b8">(${c.ts})</span><div style="font-family:monospace;font-size:11px;color:#6ee7b7;margin-top:3px;">${c.prev} → ${c.hash}</div></div>`).join("") + '</div>';
-      stage.querySelectorAll("[data-ei]").forEach(el => el.onclick = () => showJson(CHAIN[Number(el.dataset.ei)]));
-      const btn = stage.querySelector("#s10-verify");
-      if (btn) btn.onclick = () => {
-        let ok = true;
-        for (let i = 1; i < CHAIN.length; i++) if (CHAIN[i].prev !== CHAIN[i - 1].hash) ok = false;
-        const msg = stage.querySelector("#s10-ev-msg");
-        const kpi = document.getElementById("s10-kpi-chain");
-        if (msg) msg.textContent = ok ? "VERIFIED: 0 tampering detected" : "ALERT: Hash mismatch";
-        if (kpi) kpi.textContent = ok ? "VERIFIED" : "TAMPERED";
-      };
-      showJson(CHAIN[0]);
-    }
+  function bindList(containerId, items, renderItem, outId) {
+    const el = document.getElementById(containerId), out = document.getElementById(outId);
+    if (!el) return;
+    el.innerHTML = items.map((x,i)=>`<div class="ns-threat-row" data-i="${i}" style="cursor:pointer;padding:9px;border-radius:10px;background:#060e1d;border:1px solid rgba(148,163,184,0.16);">${renderItem(x)}</div>`).join("");
+    el.querySelectorAll("[data-i]").forEach(row => row.onclick = () => { if (out) out.textContent = JSON.stringify(items[Number(row.dataset.i)], null, 2); });
+    if (out && items[0]) out.textContent = JSON.stringify(items[0], null, 2);
   }
+  bindList("ns-sigma-list", SIGMA, x=>`<b>${x.id}</b> ${x.title} (${x.mitre}) — <b>${x.hits} hits</b>`, "ns-sigma-json");
+  bindList("ns-lineage-list", LINEAGE, x=>`<b>${x.id}</b> [${x.risk}]<br/><span style="color:#93c5fd">${x.chain}</span>`, "ns-lineage-json");
+  bindList("ns-eid-list", EIDS, x=>`<b>[EID ${x.eid}]</b> ${x.proc} — ${x.cmd}`, "ns-eid-json");
+  bindList("ns-blind-list", BLIND, x=>`<b>[EID ${x.eid}]</b> ${x.name} — <b>${x.status}</b>`, "ns-blind-json");
+  bindList("ns-chain-list", CHAIN, x=>`<b>#${x.seq}</b> ${x.event}<div style="font-family:monospace;font-size:11px;color:#34d399;overflow-wrap:anywhere;">${x.prev} -> ${x.hash}</div>`, "ns-chain-json");
 
-  document.querySelectorAll("#s10-tabs .s10-tab").forEach(btn => {
-    btn.onclick = () => {
-      view = btn.dataset.v;
-      document.querySelectorAll("#s10-tabs .s10-tab").forEach(b => b.classList.toggle("active", b === btn));
-      render();
-    };
-  });
-  render();
+  const vBtn = document.getElementById("ns-verify-btn");
+  if (vBtn) vBtn.onclick = () => {
+    let ok = true;
+    for (let i=1;i<CHAIN.length;i++) if (CHAIN[i].prev !== CHAIN[i-1].hash) ok = false;
+    const st = document.getElementById("ns-chain-status");
+    if (st) st.textContent = ok ? "VERIFIED: All SHA-256 links intact (0 tampering)" : "ALERT: Hash mismatch detected";
+  };
+
+  function openTab(name) {
+    document.querySelectorAll("#ns-nav .ns-link").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    document.querySelectorAll(".ns-subview").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  }
+  document.querySelectorAll("#ns-nav .ns-link").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+  document.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => openTab(b.dataset.jump));
+
+  const search = document.getElementById("ns-search");
+  if (search) search.oninput = () => {
+    const q = search.value.trim().toLowerCase();
+    document.querySelectorAll("#ns-events-table tbody tr").forEach(tr => {
+      tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  };
 })();
 </script>
-<!-- SOC_10_10_WORKBENCH_END -->
+<!-- NEON_SOC_DASHBOARD_END -->
 
-</body></html>`);win.document.close();}const btn=document.getElementById('fd-export-btn');if(btn)btn.addEventListener('click',exportDossier);})();</script>
 </body>
 </html>

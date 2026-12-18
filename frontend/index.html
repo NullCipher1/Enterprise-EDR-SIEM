@@ -121,57 +121,6 @@
     .tbl-wrap { max-height: 220px; overflow: auto; }
 
   
-/* FIX_SOC_LAYOUT_START */
-.side {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-}
-.main {
-  padding-bottom: 140px !important;
-}
-.grid2 > .card,
-.grid3 > .card {
-  align-self: start;
-}
-.tbl-wrap {
-  max-height: 240px;
-  overflow: auto;
-}
-#drift-json,
-pre {
-  max-height: 260px;
-  overflow: auto;
-}
-@media (max-width: 900px) {
-  .side {
-    position: static;
-    height: auto;
-  }
-}
-/* FIX_SOC_LAYOUT_END */
-
-
-/* CLEAN_SOC_TABS_START */
-.view { display: none !important; }
-.view.active { display: flex !important; flex-direction: column; gap: 14px; }
-.side {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-}
-.main {
-  padding-bottom: 140px !important;
-}
-.card-h { flex-wrap: wrap; }
-.card-t { min-width: 0; }
-@media (max-width: 900px) {
-  .side { position: static; height: auto; }
-}
-/* CLEAN_SOC_TABS_END */
-
 </style>
 </head>
 <body>
@@ -591,40 +540,86 @@ pre {
 </script>
 
 
-<script id="clean-soc-tabs-js">
+
+<!-- FINAL_SOC_FIX_START -->
+<style id="final-soc-fix-css">
+  .app { align-items: flex-start; }
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 140px !important;
+  }
+  .kpis {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .grid3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    align-items: stretch;
+  }
+  .grid2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .grid3, .grid2 { grid-template-columns: 1fr !important; }
+  }
+  @media (max-width: 900px) {
+    .side { position: static; height: auto; width: 100%; }
+    .app { flex-direction: column; }
+  }
+  .view { display: none !important; }
+  .view.active { display: flex !important; flex-direction: column; gap: 14px; }
+  .card { min-width: 0; }
+  .tbl-wrap { max-height: 240px; overflow: auto; }
+</style>
+<script id="final-soc-fix-js">
 (function(){
-  function syncTabs(tabName) {
-    const navButtons = Array.from(document.querySelectorAll("#nav button[data-tab]"));
+  function activateTab(tabName) {
+    const navBtns = Array.from(document.querySelectorAll("#nav button[data-tab]"));
     const views = Array.from(document.querySelectorAll(".view[id^='view-']"));
     if (!views.length) return;
 
-    let target = tabName;
-    if (!target) {
-      const activeBtn = navButtons.find(b => b.classList.contains("active"));
-      target = activeBtn ? activeBtn.dataset.tab : "overview";
-    }
+    let target = tabName || "overview";
     if (!document.getElementById("view-" + target)) target = "overview";
 
-    navButtons.forEach(b => b.classList.toggle("active", b.dataset.tab === target));
+    navBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === target));
     views.forEach(v => {
-      const isMatch = v.id === "view-" + target;
-      v.classList.toggle("active", isMatch);
-      v.style.removeProperty("display");
+      const match = v.id === "view-" + target;
+      v.classList.toggle("active", match);
+      v.style.setProperty("display", match ? "flex" : "none", "important");
     });
   }
 
-  document.querySelectorAll("#nav button[data-tab]").forEach(btn => {
-    btn.addEventListener("click", () => setTimeout(() => syncTabs(btn.dataset.tab), 0));
-  });
+  document.addEventListener("click", function(e) {
+    const navBtn = e.target.closest("#nav button[data-tab]");
+    if (navBtn) {
+      activateTab(navBtn.dataset.tab);
+      return;
+    }
+    const jumpEl = e.target.closest("[data-jump]");
+    if (jumpEl) {
+      activateTab(jumpEl.dataset.jump);
+    }
+  }, true);
 
-  document.querySelectorAll("[data-jump]").forEach(el => {
-    el.addEventListener("click", () => setTimeout(() => syncTabs(el.dataset.jump), 0));
-  });
-
-  window.addEventListener("DOMContentLoaded", () => syncTabs());
-  setTimeout(() => syncTabs(), 50);
+  const currentActive = document.querySelector("#nav button[data-tab].active");
+  activateTab(currentActive ? currentActive.dataset.tab : "overview");
 })();
 </script>
+<!-- FINAL_SOC_FIX_END -->
 
 </body>
 </html>

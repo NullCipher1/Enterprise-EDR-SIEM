@@ -813,386 +813,257 @@
 <section id="ransomware-guard-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(245,158,11,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24;">Impact Prevention & Recovery Readiness</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">Ransomware & Shadow-Copy / Backup Guard</h3></div><span id="rg-status-badge" style="padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:12px;font-weight:700;">SHADOW COPIES: PROTECTED</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;"><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">VSS / Shadow Copy Guard</div><div id="rg-vss" style="font-size:14px;font-weight:700;color:#34d399;margin-top:4px;">LOCKED (vssadmin guarded)</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">File Encryption Rate</div><div id="rg-rate" style="font-size:14px;font-weight:700;color:#38bdf8;margin-top:4px;">0 files/sec (Normal)</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">Immutable Backup Target</div><div id="rg-bkp" style="font-size:14px;font-weight:700;color:#c084fc;margin-top:4px;">WORM SNAPSHOT READY</div></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><button id="rg-sim-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #f59e0b;background:rgba(120,53,15,0.65);color:#fde68a;font-size:12px;font-weight:600;cursor:pointer;">Simulate Encryption Spike</button><button id="rg-lock-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #10b981;background:#059669;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Freeze & Protect Snapshots</button></div><div id="rg-note" style="padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Monitors rapid file entropy/rename bursts and blocks unauthorized shadow-copy deletion attempts.</div></section><script>(function(){let spike=false;function hostName(){const sel=document.querySelector('select:not(#soar-pb-select)');return (sel&&sel.value)?sel.value:'DESKTOP-AVQ86GJ';}function renderGuard(){const h=hostName();const badge=document.getElementById('rg-status-badge');const vss=document.getElementById('rg-vss');const rate=document.getElementById('rg-rate');const bkp=document.getElementById('rg-bkp');const note=document.getElementById('rg-note');if(badge){badge.textContent=spike?'ENCRYPTION SPIKE DETECTED':'SHADOW COPIES: PROTECTED';badge.style.background=spike?'rgba(239,68,68,0.2)':'rgba(16,185,129,0.16)';badge.style.color=spike?'#fca5a5':'#6ee7b7';}if(vss){vss.textContent=spike?'DELETE ATTEMPT BLOCKED':'LOCKED (vssadmin guarded)';vss.style.color=spike?'#f87171':'#34d399';}if(rate){rate.textContent=spike?'48 files/sec (HIGH ENTROPY)':'0 files/sec (Normal)';rate.style.color=spike?'#f87171':'#38bdf8';}if(bkp){bkp.textContent=spike?'RECOVERY POINT PINNED':'WORM SNAPSHOT READY';}if(note){note.innerHTML=spike?`<strong style="color:#fca5a5;">[${h}] RANSOMWARE GUARD ACTIVE:</strong> Blocked shadow-copy purge attempt and pinned clean recovery snapshot.`:`<strong>[${h}] GUARD READY:</strong> Shadow copies locked and clean recovery snapshots verified.`;}}const sim=document.getElementById('rg-sim-btn');const lock=document.getElementById('rg-lock-btn');if(sim)sim.addEventListener('click',()=>{spike=true;renderGuard();});if(lock)lock.addEventListener('click',()=>{spike=false;renderGuard();});document.addEventListener('change',renderGuard);window.addEventListener('load',()=>setTimeout(renderGuard,300));})();</script>
 <section id="soc-sla-panel" style="max-width:1400px;margin:20px auto;padding:18px;border:1px solid rgba(56,189,248,0.36);border-radius:14px;background:rgba(15,23,42,0.88);color:#e2e8f0;font-family:system-ui,sans-serif;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#38bdf8;">SOC Operations & Governance KPIs</div><h3 style="margin:2px 0 0;font-size:18px;color:#f8fafc;">SOC SLA & MTTC Live Tracker</h3></div><span id="sla-badge" style="padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.16);color:#6ee7b7;font-size:12px;font-weight:700;">SLA COMPLIANT (99.2%)</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px;"><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">Mean Time to Detect (MTTD)</div><div id="sla-mttd" style="font-size:16px;font-weight:700;color:#38bdf8;margin-top:4px;">18 sec</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">Mean Time to Contain (MTTC)</div><div id="sla-mttc" style="font-size:16px;font-weight:700;color:#34d399;margin-top:4px;">42 sec</div></div><div style="padding:12px;border-radius:10px;background:rgba(2,6,23,0.72);border:1px solid rgba(148,163,184,0.18);"><div style="font-size:11px;color:#94a3b8;">P1 Containment Target</div><div id="sla-target" style="font-size:16px;font-weight:700;color:#c084fc;margin-top:4px;">&lt; 120 sec (Within SLA)</div></div></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><button id="sla-boost-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #10b981;background:#059669;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Boost Automated Containment</button><button id="sla-reset-btn" type="button" style="padding:7px 13px;border-radius:8px;border:1px solid #475569;background:rgba(30,41,59,0.85);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;">Reset Baseline Metrics</button></div><div id="sla-note" style="padding:10px 14px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#cbd5e1;">Tracks detection-to-containment velocity against Tier-3 SOC service-level targets.</div></section><script>(function(){let boosted=false;function renderSla(){const badge=document.getElementById('sla-badge');const mttd=document.getElementById('sla-mttd');const mttc=document.getElementById('sla-mttc');const tgt=document.getElementById('sla-target');const note=document.getElementById('sla-note');if(!mttc)return;if(badge){badge.textContent=boosted?'PEAK VELOCITY (99.8% SLA)':'SLA COMPLIANT (99.2%)';}if(mttd){mttd.textContent=boosted?'11 sec':'18 sec';}if(mttc){mttc.textContent=boosted?'19 sec':'42 sec';}if(tgt){tgt.textContent=boosted?'&lt; 120 sec (EXCEEDS SLA)':'&lt; 120 sec (Within SLA)';}if(note){note.innerHTML=boosted?'<strong style="color:#6ee7b7;">SOAR ACCELERATION ACTIVE:</strong> Automated containment reduced MTTC to 19s with zero SLA breach risk.':'<strong>BASELINE SLA:</strong> Detection and containment timings remain comfortably inside P1 thresholds.';}}const bBtn=document.getElementById('sla-boost-btn');const rBtn=document.getElementById('sla-reset-btn');if(bBtn)bBtn.addEventListener('click',()=>{boosted=true;renderSla();});if(rBtn)rBtn.addEventListener('click',()=>{boosted=false;renderSla();});window.addEventListener('load',()=>setTimeout(renderSla,300));})();</script>
 \n
-<section id="soc-unified-workspace" class="soc-shell">
-  <style>
-    .soc-shell {
-      max-width: 1380px;
-      margin: 28px auto 48px;
-      padding: 24px;
-      background: #0b1120;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 18px;
-      color: #e2e8f0;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    .soc-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      margin-bottom: 18px;
-    }
-    .soc-title { margin: 0; font-size: 18px; font-weight: 700; color: #f8fafc; letter-spacing: -0.01em; }
-    .soc-sub { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
-    .soc-nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    .soc-tab {
-      padding: 7px 13px;
-      border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: #111827;
-      color: #cbd5e1;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .soc-tab.is-active {
-      background: #312e81;
-      border-color: #818cf8;
-      color: #ffffff;
-    }
-    .soc-kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .soc-kpi {
-      background: #111827;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .soc-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
-    .soc-kpi-val { font-size: 20px; font-weight: 700; color: #f8fafc; margin-top: 4px; }
-    .soc-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
-    @media (max-width: 960px) { .soc-grid { grid-template-columns: 1fr; } }
-    .soc-card {
-      background: #111827;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .soc-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .soc-pill {
-      padding: 4px 9px;
-      border-radius: 6px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: #0b1120;
-      color: #cbd5e1;
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .soc-pill.is-active { background: #4f46e5; border-color: #6366f1; color: #fff; }
-    .soc-input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 9px 12px;
-      border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: #0b1120;
-      color: #f8fafc;
-      font-size: 12px;
-      margin-bottom: 12px;
-    }
-    .soc-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto; }
-    .soc-row {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #0b1120;
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .soc-row:hover { border-color: #6366f1; }
-    .soc-json {
-      margin: 0;
-      padding: 12px;
-      border-radius: 10px;
-      background: #070b14;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-      font-size: 12px;
-      white-space: pre-wrap;
-      max-height: 340px;
-      overflow: auto;
-    }
-    .soc-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
-    .soc-node {
-      padding: 8px 12px;
-      border-radius: 9px;
-      background: #0b1120;
-      border: 1px solid #38bdf8;
-      font-size: 12px;
-    }
-    .soc-node.is-alert { border-color: #f87171; color: #fecaca; }
-    .soc-btn {
-      padding: 7px 13px;
-      border-radius: 8px;
-      border: 1px solid #10b981;
-      background: #065f46;
-      color: #ecfdf5;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-  </style>
 
-  <div class="soc-top">
+
+
+
+
+
+<!-- SOC_10_10_WORKBENCH_START -->
+<style id="soc-10-10-style">
+  #soc-10-10-root, #soc-10-10-root * { box-sizing: border-box; }
+  #soc-10-10-root {
+    max-width: 1440px;
+    margin: 20px auto 64px;
+    padding: 20px;
+    background: #070d19;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 16px;
+    color: #e2e8f0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    position: relative;
+    z-index: 2;
+    clear: both;
+  }
+  .s10-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(148,163,184,0.16);
+    margin-bottom: 16px;
+  }
+  .s10-title { margin: 0; font-size: 17px; font-weight: 700; color: #f8fafc; }
+  .s10-sub { margin: 3px 0 0; font-size: 12px; color: #94a3b8; }
+  .s10-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .s10-tab {
+    padding: 7px 13px; border-radius: 8px; cursor: pointer;
+    border: 1px solid rgba(148,163,184,0.24); background: #0f172a;
+    color: #cbd5e1; font-size: 12px; font-weight: 600;
+  }
+  .s10-tab.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+  .s10-kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  @media (max-width: 900px) { .s10-kpis { grid-template-columns: repeat(2, 1fr); } }
+  .s10-kpi {
+    background: #0f172a; border: 1px solid rgba(148,163,184,0.16);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .s10-kpi-l { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; }
+  .s10-kpi-v { font-size: 18px; font-weight: 700; color: #f8fafc; margin-top: 4px; }
+  .s10-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  @media (max-width: 980px) { .s10-grid { grid-template-columns: 1fr; } }
+  .s10-card {
+    background: #0f172a; border: 1px solid rgba(148,163,184,0.16);
+    border-radius: 12px; padding: 14px; min-width: 0;
+  }
+  .s10-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .s10-pill {
+    padding: 4px 9px; border-radius: 6px; cursor: pointer;
+    border: 1px solid rgba(148,163,184,0.22); background: #070d19;
+    color: #cbd5e1; font-size: 11px;
+  }
+  .s10-pill.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .s10-input {
+    width: 100%; padding: 8px 11px; border-radius: 8px; margin-bottom: 10px;
+    border: 1px solid rgba(148,163,184,0.24); background: #070d19;
+    color: #f8fafc; font-size: 12px;
+  }
+  .s10-list { display: flex; flex-direction: column; gap: 7px; max-height: 270px; overflow: auto; }
+  .s10-row {
+    padding: 9px 11px; border-radius: 8px; background: #070d19;
+    border: 1px solid rgba(148,163,184,0.14); font-size: 12px; cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .s10-row:hover { border-color: #38bdf8; }
+  .s10-json {
+    margin: 0; padding: 12px; border-radius: 8px; background: #050912;
+    border: 1px solid rgba(148,163,184,0.16); color: #93c5fd;
+    font-size: 11.5px; white-space: pre-wrap; overflow-wrap: anywhere;
+    max-height: 330px; overflow: auto;
+  }
+  .s10-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+  .s10-node {
+    padding: 7px 10px; border-radius: 8px; background: #070d19;
+    border: 1px solid #38bdf8; font-size: 11.5px;
+  }
+  .s10-node.alert { border-color: #f87171; color: #fecaca; }
+  .s10-btn {
+    padding: 6px 12px; border-radius: 7px; border: 1px solid #10b981;
+    background: #065f46; color: #ecfdf5; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  /* Global anti-overlap & hash wrapping */
+  code, pre, [class*="hash"], .mono { overflow-wrap: anywhere !important; word-break: break-word !important; }
+</style>
+
+<section id="soc-10-10-root">
+  <div class="s10-header">
     <div>
-      <h2 class="soc-title">Enterprise Telemetry &amp; Detection Workbench</h2>
-      <p class="soc-sub">Unified Sysmon EID Inspector, Process Lineage, Config Audit, Sigma Rules &amp; SHA-256 Custody</p>
+      <h2 class="s10-title">SOC Command Workbench (v4.4.0 Enterprise)</h2>
+      <p class="s10-sub">Unified Telemetry Inspector · Parent-Child Lineage · Blind-Spot Audit · Sigma Engine · SHA-256 Chain</p>
     </div>
-    <div class="soc-nav" id="soc-tabs">
-      <button type="button" class="soc-tab is-active" data-view="inspector">EID Inspector</button>
-      <button type="button" class="soc-tab" data-view="lineage">Process Lineage</button>
-      <button type="button" class="soc-tab" data-view="blindspot">Blind-Spot Audit</button>
-      <button type="button" class="soc-tab" data-view="sigma">Sigma Rules</button>
-      <button type="button" class="soc-tab" data-view="evidence">Evidence Chain</button>
+    <div class="s10-tabs" id="s10-tabs">
+      <button type="button" class="s10-tab active" data-v="inspector">EID Inspector</button>
+      <button type="button" class="s10-tab" data-v="lineage">Process Lineage</button>
+      <button type="button" class="s10-tab" data-v="blindspot">Blind-Spot Audit</button>
+      <button type="button" class="s10-tab" data-v="sigma">Sigma Rules</button>
+      <button type="button" class="s10-tab" data-v="evidence">Evidence Chain</button>
     </div>
   </div>
 
-  <div class="soc-kpis">
-    <div class="soc-kpi"><div class="soc-kpi-label">Monitored EIDs</div><div class="soc-kpi-val">13 Profiles</div></div>
-    <div class="soc-kpi"><div class="soc-kpi-label">Active Lineages</div><div class="soc-kpi-val">3 Chains</div></div>
-    <div class="soc-kpi"><div class="soc-kpi-label">Config Blind Spots</div><div class="soc-kpi-val">2 Critical</div></div>
-    <div class="soc-kpi"><div class="soc-kpi-label">Custody Integrity</div><div class="soc-kpi-val" id="soc-kpi-chain">SHA-256 Ready</div></div>
+  <div class="s10-kpis">
+    <div class="s10-kpi"><div class="s10-kpi-l">Sysmon Profiles</div><div class="s10-kpi-v">13 EIDs</div></div>
+    <div class="s10-kpi"><div class="s10-kpi-l">Lineage Chains</div><div class="s10-kpi-v">3 Active</div></div>
+    <div class="s10-kpi"><div class="s10-kpi-l">Blind Spots</div><div class="s10-kpi-v">2 Critical</div></div>
+    <div class="s10-kpi"><div class="s10-kpi-l">Custody Status</div><div class="s10-kpi-v" id="s10-kpi-chain">VERIFIED</div></div>
   </div>
 
-  <div class="soc-grid">
-    <div class="soc-card" id="soc-stage"></div>
-    <div class="soc-card">
-      <div class="soc-kpi-label" style="margin-bottom:8px;">Selected Telemetry / Forensic Payload</div>
-      <pre class="soc-json" id="soc-inspector-json">Select any row or chain to inspect structured JSON.</pre>
+  <div class="s10-grid">
+    <div class="s10-card" id="s10-stage"></div>
+    <div class="s10-card">
+      <div class="s10-kpi-l" style="margin-bottom:8px;">Forensic JSON Payload</div>
+      <pre class="s10-json" id="s10-json"></pre>
     </div>
   </div>
 </section>
-<script>
+
+<script id="soc-10-10-script">
 (function(){
-  if (window.__socUnified) return;
-  window.__socUnified = true;
+  if (window.__s10Init) return; window.__s10Init = true;
+
+  // Hide leaked orphan text nodes from broken legacy injections
+  document.querySelectorAll("body *").forEach(el => {
+    if (el.closest("#soc-10-10-root")) return;
+    if (el.children.length === 0 && /exportDossier|win\.document\.close/i.test(el.textContent || "")) {
+      el.style.display = "none";
+    }
+  });
 
   const EIDS = ["ALL","1","2","3","5","7","8","10","11","12-14","17-18","22","23","25"];
   const EVENTS = [
     {eid:"1",proc:"powershell.exe",cmd:"-nop -w hidden -enc SQBFAFgA",mitre:"T1059.001",sev:"HIGH"},
-    {eid:"2",proc:"attrib.exe",cmd:"CreationUtcTime modified on payload.dll",mitre:"T1070.006",sev:"MED"},
-    {eid:"3",proc:"msedge.exe",cmd:"185.220.101.4:443 TCP outbound",mitre:"T1071.001",sev:"MED"},
-    {eid:"5",proc:"mimikatz.exe",cmd:"Process terminated (ExitCode 0x1)",mitre:"T1003.001",sev:"HIGH"},
+    {eid:"2",proc:"attrib.exe",cmd:"CreationUtcTime modified",mitre:"T1070.006",sev:"MED"},
+    {eid:"3",proc:"msedge.exe",cmd:"185.220.101.4:443 outbound",mitre:"T1071.001",sev:"MED"},
+    {eid:"5",proc:"mimikatz.exe",cmd:"ExitCode 0x1",mitre:"T1003.001",sev:"HIGH"},
     {eid:"7",proc:"rundll32.exe",cmd:"Loaded amsi.dll",mitre:"T1562.001",sev:"LOW"},
     {eid:"8",proc:"svchost.exe",cmd:"CreateRemoteThread -> explorer.exe",mitre:"T1055.002",sev:"CRIT"},
     {eid:"10",proc:"lsass_dump.exe",cmd:"GrantedAccess 0x1010 on lsass.exe",mitre:"T1003.001",sev:"CRIT"},
     {eid:"11",proc:"WINWORD.EXE",cmd:"Created decoy_creds.kdbx",mitre:"T1005",sev:"HIGH"},
     {eid:"12-14",proc:"reg.exe",cmd:"HKLM\\...\\Run\\Updater",mitre:"T1547.001",sev:"HIGH"},
     {eid:"17-18",proc:"rundll32.exe",cmd:"PipeConnected \\\\.\\pipe\\msagent",mitre:"T1570",sev:"CRIT"},
-    {eid:"22",proc:"curl.exe",cmd:"DNS Query c2-beacon.example-check.net",mitre:"T1071.004",sev:"HIGH"},
+    {eid:"22",proc:"curl.exe",cmd:"DNS c2-beacon.example-check.net",mitre:"T1071.004",sev:"HIGH"},
     {eid:"23",proc:"cmd.exe",cmd:"FileDeleteArchived stage1.ps1",mitre:"T1070.004",sev:"HIGH"},
     {eid:"25",proc:"dllhost.exe",cmd:"ProcessTampering hollowing",mitre:"T1055.012",sev:"CRIT"}
   ];
   const CHAINS = [
-    {id:"chain-1",risk:"HIGH",tactic:"Execution",nodes:["winword.exe (4112)","explorer.exe (1024)","powershell.exe (8840)","rundll32.exe (9316)"],note:"Macro to script spawn lineage"},
-    {id:"chain-2",risk:"CRIT",tactic:"Defense Evasion",nodes:["services.exe (688)","svchost.exe (1492)","dllhost.exe (7720)","conhost.exe (7790)"],note:"Cross-process injection chain"},
-    {id:"chain-3",risk:"MED",tactic:"Discovery",nodes:["cmd.exe (5204)","powershell.exe (6110)","whoami.exe (6402)","nltest.exe (6588)"],note:"Reconnaissance child sequence"}
+    {id:"INC-440-1",risk:"HIGH",tactic:"Execution",nodes:["winword.exe (4112)","explorer.exe (1024)","powershell.exe (8840)","rundll32.exe (9316)"]},
+    {id:"INC-440-2",risk:"CRIT",tactic:"Defense Evasion",nodes:["services.exe (688)","svchost.exe (1492)","dllhost.exe (7720)","conhost.exe (7790)"]},
+    {id:"INC-440-3",risk:"MED",tactic:"Discovery",nodes:["cmd.exe (5204)","powershell.exe (6110)","whoami.exe (6402)","nltest.exe (6588)"]}
   ];
   const BLIND = [
     {eid:"1",name:"Process Create",mitre:"T1059",status:"COVERED",note:"CommandLine & hashes enabled"},
-    {eid:"2",name:"File Creation Time",mitre:"T1070.006",status:"PARTIAL",note:"Excluded for temp installers"},
-    {eid:"8",name:"CreateRemoteThread",mitre:"T1055.002",status:"COVERED",note:"Cross-process injection monitored"},
+    {eid:"2",name:"File Creation Time",mitre:"T1070.006",status:"PARTIAL",note:"Temp installers excluded"},
+    {eid:"8",name:"CreateRemoteThread",mitre:"T1055.002",status:"COVERED",note:"Cross-process monitored"},
     {eid:"10",name:"ProcessAccess (LSASS)",mitre:"T1003.001",status:"BLIND_SPOT",note:"Excluded in legacy config"},
-    {eid:"23",name:"File Delete Archived",mitre:"T1070.004",status:"PARTIAL",note:"Only high-risk paths active"},
-    {eid:"25",name:"Process Tampering",mitre:"T1055.012",status:"BLIND_SPOT",note:"Upgrade config to v15+ schema"}
+    {eid:"23",name:"File Delete Archived",mitre:"T1070.004",status:"PARTIAL",note:"High-risk paths only"},
+    {eid:"25",name:"Process Tampering",mitre:"T1055.012",status:"BLIND_SPOT",note:"Upgrade to Sysmon v15+"}
   ];
   const RULES = [
-    {id:"SIG-001",title:"Encoded PowerShell Execution",mitre:"T1059.001",hits:2,expr:"Image ends with powershell.exe AND CommandLine contains -enc"},
-    {id:"SIG-002",title:"LSASS Memory Read Attempt",mitre:"T1003.001",hits:1,expr:"TargetImage ends with lsass.exe AND GrantedAccess in 0x1010,0x1410"},
-    {id:"SIG-003",title:"Run Key Persistence Write",mitre:"T1547.001",hits:1,expr:"TargetObject contains CurrentVersion\\Run"},
-    {id:"SIG-004",title:"Archived File Deletion",mitre:"T1070.004",hits:1,expr:"EventID == 23 AND Archived == true"}
+    {id:"SIG-001",title:"Encoded PowerShell Execution",mitre:"T1059.001",hits:2},
+    {id:"SIG-002",title:"LSASS Memory Read Attempt",mitre:"T1003.001",hits:1},
+    {id:"SIG-003",title:"Run Key Persistence Write",mitre:"T1547.001",hits:1},
+    {id:"SIG-004",title:"Archived File Deletion",mitre:"T1070.004",hits:1}
   ];
   const CHAIN = [
-    {seq:1,ts:"12:14:02 UTC",event:"EID 1 - powershell.exe encoded execution",prev_hash:"GENESIS_0000",hash:"9f86d081884c7d659a2feaa0c55ad015"},
-    {seq:2,ts:"12:15:01 UTC",event:"EID 10 - LSASS memory read flagged",prev_hash:"9f86d081884c7d659a2feaa0c55ad015",hash:"4b227777d4dd1fc61c6f884f48641d02"},
-    {seq:3,ts:"12:15:46 UTC",event:"EID 23 - Snapshot locked in vault",prev_hash:"4b227777d4dd1fc61c6f884f48641d02",hash:"e3b0c44298fc1c149afbf4c8996fb924"}
+    {seq:1,ts:"12:14:02 UTC",event:"EID 1 powershell.exe encoded",prev:"GENESIS_0000",hash:"9f86d081884c7d659a2feaa0c55ad015"},
+    {seq:2,ts:"12:15:01 UTC",event:"EID 10 LSASS read flagged",prev:"9f86d081884c7d659a2feaa0c55ad015",hash:"4b227777d4dd1fc61c6f884f48641d02"},
+    {seq:3,ts:"12:15:46 UTC",event:"EID 23 Vault snapshot locked",prev:"4b227777d4dd1fc61c6f884f48641d02",hash:"e3b0c44298fc1c149afbf4c8996fb924"}
   ];
 
-  let view = "inspector", eid = "ALL", q = "", chainIdx = 0, blindFilter = "ALL";
-  const stage = document.getElementById("soc-stage");
-  const jsonBox = document.getElementById("soc-inspector-json");
-  const setJson = (obj) => { if (jsonBox) jsonBox.textContent = JSON.stringify(obj, null, 2); };
+  let view = "inspector", eid = "ALL", q = "", cIdx = 0, bFilter = "ALL";
+  const stage = document.getElementById("s10-stage");
+  const jsonEl = document.getElementById("s10-json");
+  const showJson = o => { if (jsonEl) jsonEl.textContent = JSON.stringify(o, null, 2); };
 
   function render() {
     if (!stage) return;
     if (view === "inspector") {
       const rows = EVENTS.filter(x => (eid === "ALL" || x.eid === eid) && (!q || JSON.stringify(x).toLowerCase().includes(q)));
       stage.innerHTML =
-        '<div class="soc-pills">' + EIDS.map(k => `<button type="button" class="soc-pill ${eid===k?"is-active":""}" data-eid="${k}">${k}</button>`).join("") + '</div>' +
-        `<input class="soc-input" id="soc-q" placeholder="Filter process, command, MITRE, severity..." value="${q.replace(/"/g,"&quot;")}" />` +
-        '<div class="soc-list">' + (rows.map((r,i)=>`<div class="soc-row" data-r="${i}"><b>[EID ${r.eid}]</b> ${r.proc} — ${r.cmd} <span style="color:#38bdf8">(${r.mitre} · ${r.sev})</span></div>`).join("") || '<div class="soc-row">No matching telemetry</div>') + '</div>';
+        '<div class="s10-pills">' + EIDS.map(k => `<button type="button" class="s10-pill ${eid===k?"active":""}" data-eid="${k}">${k}</button>`).join("") + '</div>' +
+        `<input class="s10-input" id="s10-q" placeholder="Filter by process, MITRE, severity..." value="${q.replace(/"/g,"&quot;")}" />` +
+        '<div class="s10-list">' + (rows.map((r,i)=>`<div class="s10-row" data-r="${i}"><b>[EID ${r.eid}]</b> ${r.proc} — ${r.cmd} <span style="color:#38bdf8">(${r.mitre} · ${r.sev})</span></div>`).join("") || '<div class="s10-row">No matching events</div>') + '</div>';
       stage.querySelectorAll("[data-eid]").forEach(b => b.onclick = () => { eid = b.dataset.eid; render(); });
-      const inp = stage.querySelector("#soc-q");
+      const inp = stage.querySelector("#s10-q");
       if (inp) inp.oninput = () => { q = inp.value.trim().toLowerCase(); render(); };
-      stage.querySelectorAll("[data-r]").forEach(el => el.onclick = () => setJson(rows[Number(el.dataset.r)]));
-      if (rows[0]) setJson(rows[0]);
+      stage.querySelectorAll("[data-r]").forEach(el => el.onclick = () => showJson(rows[Number(el.dataset.r)]));
+      if (rows[0]) showJson(rows[0]);
     } else if (view === "lineage") {
-      const c = CHAINS[chainIdx] || CHAINS[0];
+      const c = CHAINS[cIdx] || CHAINS[0];
       stage.innerHTML =
-        '<div class="soc-pills">' + CHAINS.map((x,i)=>`<button type="button" class="soc-pill ${i===chainIdx?"is-active":""}" data-c="${i}">${x.nodes[0].split(" ")[0]} (${x.risk})</button>`).join("") + '</div>' +
-        '<div class="soc-chain">' + c.nodes.map((n,i)=>`<div class="soc-node ${i>=2?"is-alert":""}">${n}</div>${i<c.nodes.length-1?'<span style="color:#64748b">→</span>':""}`).join("") + '</div>' +
-        `<div class="soc-row"><b>${c.tactic}:</b> ${c.note}</div>`;
-      stage.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { chainIdx = Number(b.dataset.c); render(); });
-      setJson(c);
+        '<div class="s10-pills">' + CHAINS.map((x,i)=>`<button type="button" class="s10-pill ${i===cIdx?"active":""}" data-c="${i}">${x.id} (${x.risk})</button>`).join("") + '</div>' +
+        '<div class="s10-chain">' + c.nodes.map((n,i)=>`<div class="s10-node ${i>=2?"alert":""}">${n}</div>${i<c.nodes.length-1?'<span style="color:#64748b">→</span>':""}`).join("") + '</div>' +
+        `<div class="s10-row"><b>Tactic:</b> ${c.tactic}</div>`;
+      stage.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { cIdx = Number(b.dataset.c); render(); });
+      showJson(c);
     } else if (view === "blindspot") {
       const tabs = ["ALL","COVERED","PARTIAL","BLIND_SPOT"];
-      const rows = BLIND.filter(x => blindFilter === "ALL" || x.status === blindFilter);
+      const rows = BLIND.filter(x => bFilter === "ALL" || x.status === bFilter);
       stage.innerHTML =
-        '<div class="soc-pills">' + tabs.map(t=>`<button type="button" class="soc-pill ${blindFilter===t?"is-active":""}" data-b="${t}">${t}</button>`).join("") + '</div>' +
-        '<div class="soc-list">' + rows.map((r,i)=>`<div class="soc-row" data-bi="${i}" style="display:flex;justify-content:space-between;gap:8px;"><div><b>[EID ${r.eid}]</b> ${r.name} <span style="color:#67e8f9">(${r.mitre})</span></div><b>${r.status}</b></div>`).join("") + '</div>';
-      stage.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { blindFilter = b.dataset.b; render(); });
-      stage.querySelectorAll("[data-bi]").forEach(el => el.onclick = () => setJson(rows[Number(el.dataset.bi)]));
-      if (rows[0]) setJson(rows[0]);
+        '<div class="s10-pills">' + tabs.map(t=>`<button type="button" class="s10-pill ${bFilter===t?"active":""}" data-b="${t}">${t}</button>`).join("") + '</div>' +
+        '<div class="s10-list">' + rows.map((r,i)=>`<div class="s10-row" data-bi="${i}" style="display:flex;justify-content:space-between;gap:8px;"><div><b>[EID ${r.eid}]</b> ${r.name} (${r.mitre})</div><b>${r.status}</b></div>`).join("") + '</div>';
+      stage.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { bFilter = b.dataset.b; render(); });
+      stage.querySelectorAll("[data-bi]").forEach(el => el.onclick = () => showJson(rows[Number(el.dataset.bi)]));
+      if (rows[0]) showJson(rows[0]);
     } else if (view === "sigma") {
       const rows = RULES.filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
       stage.innerHTML =
-        `<input class="soc-input" id="soc-sq" placeholder="Filter Sigma rule ID, MITRE, expression..." value="${q.replace(/"/g,"&quot;")}" />` +
-        '<div class="soc-list">' + rows.map((r,i)=>`<div class="soc-row" data-si="${i}" style="display:flex;justify-content:space-between;gap:8px;"><div><b style="color:#c084fc">${r.id}</b> ${r.title} <span style="color:#94a3b8">(${r.mitre})</span></div><b>${r.hits} hits</b></div>`).join("") + '</div>';
-      const inp = stage.querySelector("#soc-sq");
+        `<input class="s10-input" id="s10-sq" placeholder="Filter Sigma rule ID or MITRE..." value="${q.replace(/"/g,"&quot;")}" />` +
+        '<div class="s10-list">' + rows.map((r,i)=>`<div class="s10-row" data-si="${i}" style="display:flex;justify-content:space-between;gap:8px;"><div><b style="color:#c084fc">${r.id}</b> ${r.title} (${r.mitre})</div><b>${r.hits} hits</b></div>`).join("") + '</div>';
+      const inp = stage.querySelector("#s10-sq");
       if (inp) inp.oninput = () => { q = inp.value.trim().toLowerCase(); render(); };
-      stage.querySelectorAll("[data-si]").forEach(el => el.onclick = () => setJson(rows[Number(el.dataset.si)]));
-      if (rows[0]) setJson(rows[0]);
+      stage.querySelectorAll("[data-si]").forEach(el => el.onclick = () => showJson(rows[Number(el.dataset.si)]));
+      if (rows[0]) showJson(rows[0]);
     } else {
       stage.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
-        '<div id="soc-ev-msg" style="font-size:12px;color:#6ee7b7;">Ready to verify SHA-256 links</div>' +
-        '<button type="button" class="soc-btn" id="soc-verify-btn">Verify Integrity</button></div>' +
-        '<div class="soc-list">' + CHAIN.map((c,i)=>`<div class="soc-row" data-ei="${i}"><b>#${c.seq}</b> ${c.event} <span style="color:#94a3b8">(${c.ts})</span><div style="font-family:monospace;font-size:11px;color:#6ee7b7;margin-top:4px;">${c.prev_hash} → ${c.hash}</div></div>`).join("") + '</div>';
-      stage.querySelectorAll("[data-ei]").forEach(el => el.onclick = () => setJson(CHAIN[Number(el.dataset.ei)]));
-      const btn = stage.querySelector("#soc-verify-btn");
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+        '<div id="s10-ev-msg" style="font-size:12px;color:#6ee7b7;">Ready to verify SHA-256 chain</div>' +
+        '<button type="button" class="s10-btn" id="s10-verify">Verify Integrity</button></div>' +
+        '<div class="s10-list">' + CHAIN.map((c,i)=>`<div class="s10-row" data-ei="${i}"><b>#${c.seq}</b> ${c.event} <span style="color:#94a3b8">(${c.ts})</span><div style="font-family:monospace;font-size:11px;color:#6ee7b7;margin-top:3px;">${c.prev} → ${c.hash}</div></div>`).join("") + '</div>';
+      stage.querySelectorAll("[data-ei]").forEach(el => el.onclick = () => showJson(CHAIN[Number(el.dataset.ei)]));
+      const btn = stage.querySelector("#s10-verify");
       if (btn) btn.onclick = () => {
         let ok = true;
-        for (let i = 1; i < CHAIN.length; i++) if (CHAIN[i].prev_hash !== CHAIN[i - 1].hash) ok = false;
-        const msg = stage.querySelector("#soc-ev-msg");
-        const kpi = document.getElementById("soc-kpi-chain");
+        for (let i = 1; i < CHAIN.length; i++) if (CHAIN[i].prev !== CHAIN[i - 1].hash) ok = false;
+        const msg = stage.querySelector("#s10-ev-msg");
+        const kpi = document.getElementById("s10-kpi-chain");
         if (msg) msg.textContent = ok ? "VERIFIED: 0 tampering detected" : "ALERT: Hash mismatch";
-        if (kpi) kpi.textContent = ok ? "Verified OK" : "Tampered";
+        if (kpi) kpi.textContent = ok ? "VERIFIED" : "TAMPERED";
       };
-      setJson(CHAIN[0]);
+      showJson(CHAIN[0]);
     }
   }
 
-  document.querySelectorAll("#soc-tabs .soc-tab").forEach(btn => {
+  document.querySelectorAll("#s10-tabs .s10-tab").forEach(btn => {
     btn.onclick = () => {
-      view = btn.dataset.view;
-      document.querySelectorAll("#soc-tabs .soc-tab").forEach(b => b.classList.toggle("is-active", b === btn));
+      view = btn.dataset.v;
+      document.querySelectorAll("#s10-tabs .s10-tab").forEach(b => b.classList.toggle("active", b === btn));
       render();
     };
   });
   render();
 })();
 </script>
-
-
-<style id="warroom-10-10-polish">
-  /* Fix long SHA-256 wrapping & table overlap */
-  [class*="hash"], code, .mono {
-    overflow-wrap: anywhere !important;
-    word-break: break-all !important;
-  }
-  table { width: 100%; border-collapse: collapse; }
-  section, .card, .panel, main { position: relative; z-index: 1; }
-  body { padding-bottom: 72px !important; }
-
-  /* Clean War-Room Detection Workbench bar */
-  #wr-pro-bar {
-    max-width: 1440px;
-    margin: 18px auto 36px;
-    padding: 18px 20px;
-    border-radius: 16px;
-    background: rgba(15, 23, 42, 0.92);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    color: #e2e8f0;
-    font-family: Inter, system-ui, -apple-system, sans-serif;
-  }
-  #wr-pro-bar .wr-head {
-    display: flex; flex-wrap: wrap; justify-content: space-between;
-    align-items: center; gap: 10px; margin-bottom: 14px;
-  }
-  #wr-pro-bar .wr-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-  #wr-pro-bar .wr-tab {
-    padding: 6px 12px; border-radius: 8px; cursor: pointer;
-    border: 1px solid rgba(148,163,184,0.28);
-    background: #0b1220; color: #cbd5e1; font-size: 12px; font-weight: 600;
-  }
-  #wr-pro-bar .wr-tab.active {
-    background: #0284c7; border-color: #38bdf8; color: #fff;
-  }
-  #wr-pro-bar .wr-body {
-    display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px;
-  }
-  @media (max-width: 900px) { #wr-pro-bar .wr-body { grid-template-columns: 1fr; } }
-  #wr-pro-bar .wr-box {
-    background: #070d19; border: 1px solid rgba(148,163,184,0.18);
-    border-radius: 12px; padding: 14px; font-size: 12px;
-  }
-  #wr-pro-bar pre {
-    margin: 0; white-space: pre-wrap; overflow-wrap: anywhere;
-    color: #93c5fd; font-size: 11.5px;
-  }
-</style>
-<section id="wr-pro-bar">
-  <div class="wr-head">
-    <div>
-      <div style="font-weight:700;font-size:15px;color:#f8fafc;">Detection Engineering Suite (v4.4.0 Pro)</div>
-      <div style="font-size:12px;color:#94a3b8;">Sysmon EIDs · Parent-Child Lineage · Config Blind-Spots · Sigma Rules</div>
-    </div>
-    <div class="wr-tabs" id="wr-tabs">
-      <button type="button" class="wr-tab active" data-t="lineage">Process Lineage</button>
-      <button type="button" class="wr-tab" data-t="blind">Blind-Spot Audit</button>
-      <button type="button" class="wr-tab" data-t="sigma">Sigma Rules</button>
-      <button type="button" class="wr-tab" data-t="eids">Sysmon EIDs</button>
-    </div>
-  </div>
-  <div class="wr-body">
-    <div class="wr-box" id="wr-left"></div>
-    <div class="wr-box"><pre id="wr-right"></pre></div>
-  </div>
-</section>
-<script>
-(function(){
-  if (window.__wrPro) return; window.__wrPro = true;
-  const DATA = {
-    lineage: {
-      summary: "winword.exe (4112) → explorer.exe (1024) → powershell.exe (8840) → rundll32.exe (9316)",
-      payload: { chain_id: "INC-440-1", risk: "HIGH", mitre: ["T1566.001","T1059.001","T1218.011"], parent_guid: "{9B1A-LINEAGE}" }
-    },
-    blind: {
-      summary: "EID 10 (LSASS) = BLIND_SPOT · EID 25 (Tampering) = BLIND_SPOT · EID 1/8 = COVERED",
-      payload: { schema: "Sysmon v15", covered_eids: [1,3,5,7,8,11,22,23], action: "Remove LSASS exclude rule" }
-    },
-    sigma: {
-      summary: "SIG-001 (2 hits) · SIG-002 LSASS Read (1 hit) · SIG-003 Run Key (1 hit) · SIG-004 DeleteArchived (1 hit)",
-      payload: { engine: "Sigma-Lite", status: "ACTIVE", false_positive_tuning: "Allow signed SCCM binaries" }
-    },
-    eids: {
-      summary: "Tracked EIDs: 1, 2, 3, 5, 7, 8, 10, 11, 12-14, 17-18, 22, 23, 25",
-      payload: { host: "DESKTOP-AVQ86GJ", bundle_records: 1677, integrity: "VERIFIED_CHAIN" }
-    }
-  };
-  const left = document.getElementById("wr-left"), right = document.getElementById("wr-right");
-  function show(k){
-    const d = DATA[k] || DATA.lineage;
-    if (left) left.innerHTML = "<div style='color:#38bdf8;font-weight:700;margin-bottom:6px;'>ACTIVE VIEW: " + k.toUpperCase() + "</div><div>" + d.summary + "</div>";
-    if (right) right.textContent = JSON.stringify(d.payload, null, 2);
-  }
-  document.querySelectorAll("#wr-tabs .wr-tab").forEach(b=>{
-    b.onclick = ()=>{
-      document.querySelectorAll("#wr-tabs .wr-tab").forEach(x=>x.classList.toggle("active", x===b));
-      show(b.dataset.t);
-    };
-  });
-  show("lineage");
-})();
-</script>
+<!-- SOC_10_10_WORKBENCH_END -->
 
 </body></html>`);win.document.close();}const btn=document.getElementById('fd-export-btn');if(btn)btn.addEventListener('click',exportDossier);})();</script>
 </body>

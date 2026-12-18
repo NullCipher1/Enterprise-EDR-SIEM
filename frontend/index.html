@@ -351,6 +351,8 @@
     state.tab = t;
     document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + t));
+    if (typeof render === "function") render();
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   document.querySelectorAll("#nav button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
   document.querySelectorAll("[data-jump]").forEach(el => el.onclick = () => openTab(el.dataset.jump));

@@ -403,7 +403,12 @@ async def get_alerts(limit: int = 100):
         conn.row_factory = sqlite3.Row
         rows = conn.execute("SELECT * FROM events ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
         conn.close()
-        return [dict(row) for row in rows]
+        alerts = [dict(row) for row in rows]
+        for a in alerts:
+            a["risk"] = compute_process_command_risk(
+                a["event_id"], a["process_path"], a["command_line"], a["source_ip"]
+            )
+        return alerts
     return await asyncio.to_thread(fetch_rows)
 
 

@@ -247,7 +247,7 @@
     <section class="view" id="view-events">
       <div class="grid2">
         <div class="card"><div class="card-h"><h2 class="card-t">Sysmon Event ID Inspector</h2><div id="eid-filters" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div><div id="eid-list"></div></div>
-        <div class="card"><div class="card-h"><h2 class="card-t">Event JSON</h2></div><pre id="eid-json"></pre></div>
+        <div class="card"><div class="card-h"><h2 class="card-t">Why was this flagged?</h2></div><div id="why" style="font-size:12px;line-height:1.7;margin-bottom:12px;overflow-wrap:anywhere;"></div><pre id="eid-json"></pre></div>
       </div>
     </section>
 
@@ -359,13 +359,26 @@
   if (q) q.oninput = () => { state.q = q.value.trim().toLowerCase(); render(); };
   window.addEventListener("keydown", e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k") { e.preventDefault(); q.focus(); } });
 
-  function bindRows(elId, preId, rows, fmt) {
+  function bindRows(elId, preId, rows, fmt, onPick) {
     const el = document.getElementById(elId), pre = document.getElementById(preId);
     const list = rows.filter(x => !state.q || JSON.stringify(x).toLowerCase().includes(state.q));
     el.innerHTML = list.map((x,i)=>`<div class="item" data-i="${i}">${fmt(x)}</div>`).join("") || `<div class="item">No matches</div>`;
-    el.querySelectorAll(".item").forEach((row,i)=> row.onclick = () => { pre.dataset.sel = JSON.stringify(list[i]); pre.textContent = JSON.stringify(list[i],dec,2); });
+    el.querySelectorAll(".item").forEach((row,i)=> row.onclick = () => { if (onPick) onPick(list[i]); pre.dataset.sel = JSON.stringify(list[i]); pre.textContent = JSON.stringify(list[i],dec,2); });
     const pick = list.find(x => JSON.stringify(x) === pre.dataset.sel) || list[0];
     if (pick) pre.textContent = JSON.stringify(pick,dec,2);
+    if (onPick) onPick(pick);
+  }
+
+  function showWhy(e) {
+    const box = document.getElementById("why");
+    const w = e && e.why;
+    if (!w) { box.innerHTML = `<span style="color:var(--muted);">Is demo/simulated event ki analysis available nahi. Sirf live API events ki wajah dikhti hai.</span>`; return; }
+    box.innerHTML = `<div><b>Severity:</b> ${w.severity} &nbsp; <b>Rule:</b> ${w.rule}</div>
+      <div><b>MITRE ATT&amp;CK:</b> ${w.technique} ${w.name} (${w.tactic})</div>
+      <div><b>ML verdict:</b> ${w.ml} (${w.conf}% confidence)</div>
+      <div><b>Command risk score:</b> ${w.score}/100</div>
+      <div class="bar"><i style="width:${w.score}%;background:var(--amber);"></i></div>
+      <ul style="margin:6px 0 0;padding-left:18px;">${w.reasons.map(r => `<li>${r}</li>`).join("") || "<li>No suspicious command indicators</li>"}</ul>`;
   }
 
   const TREND_DATA = {
@@ -490,7 +503,7 @@
     document.getElementById("eid-filters").innerHTML = eids.map(k=>`<button class="btn ${state.eid===k?"active":""}" data-e="${k}">${k}</button>`).join("");
     document.querySelectorAll("#eid-filters button").forEach(b=>b.onclick=()=>{state.eid=b.dataset.e;render();});
     const evList = state.events.filter(e=>state.eid==="ALL"||e.eid===state.eid);
-    bindRows("eid-list","eid-json",evList,x=>`<b>[EID ${x.eid}]</b> ${x.host} — ${x.signal} (${x.state})`);
+    bindRows("eid-list","eid-json",evList,x=>`<b>[EID ${x.eid}]</b> ${x.host} — ${x.signal} (${x.state})`, showWhy);
 
     bindRows("lineage-list","lineage-json",state.lineage,x=>`<b>${x.id}</b><br/><span style="color:#93c5fd;">${x.tree}</span>`);
     bindRows("blind-list","blind-json",state.blind,x=>`<b>[EID ${x.eid}]</b> ${x.name} — <b>${x.status}</b><div style="color:var(--muted);">${x.fix}</div>`);
@@ -540,7 +553,14 @@
         time: esc(String(a.timestamp).slice(11,19) || a.timestamp),
         eid: esc(a.event_id), host: esc(a.hostname),
         signal: esc(a.command_line || a.event_desc),
-        state: SEV[a.severity] || "LOW"
+        state: SEV[a.severity] || "LOW",
+        why: a.risk && {
+          severity: esc(a.severity), rule: esc(a.rule_id), technique: esc(a.technique),
+          name: esc(a.technique_name), tactic: esc(a.tactic), ml: esc(a.ml_verdict),
+          conf: Math.round((Number(a.ml_confidence) || 0) * 100),
+          score: Number(a.risk.process_cmd_risk_score) || 0,
+          reasons: a.risk.risk_indicators.map(esc)
+        }
       })));
       if (agents.length) state.hosts = agents.map(g => ({
         host: esc(g.hostname), ip: esc(g.ip_address),

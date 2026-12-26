@@ -1,0 +1,13 @@
+--- lines 149-163 ---
+149:       <div class="health">
+150:         <div style="color:#34d399;font-weight:700;font-size:13px;">System Healthy</div>
+151:         <div style="font-size:11px;color:#a7f3d0;margin-top:3px;" id="api-mode">Mode: Local Telemetry Engine</div>
+152:       </div>
+153:       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:10px;">Windows Event Log & Sysmon Monitor</div>
+154:     </div>
+155:   </aside>
+156: 
+157:   <main class="main">
+158:     <header class="top">
+159:       <input class="search" id="q" placeholder="Search hosts, EIDs, Sigma, honeytokens... (Ctrl + K)" />
+160:       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;">

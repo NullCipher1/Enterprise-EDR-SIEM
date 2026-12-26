@@ -1,0 +1,182 @@
+--- lines 79-90 ---
+79:     }
+80:     .card-h { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+81:     .card-t { margin:0; font-size:14px; font-weight:700; }
+82:     .view { display:none; }
+83:     .view.active { display:flex; flex-direction:column; gap:14px; }
+84:     .donut {
+85:       width:136px; height:136px; border-radius:50%; display:grid; place-items:center; position:relative; flex-shrink:0;
+86:     }
+87:     .donut::after { content:""; width:102px; height:102px; border-radius:50%; background:#081326; }
+88:     .donut-txt { position:absolute; z-index:2; text-align:center; }
+89:     .bar { height:6px; border-radius:999px; background:rgba(148,163,184,0.16); overflow:hidden; }
+90:     .bar > i { display:block; height:100%; }
+--- lines 80-91 ---
+80:     .card-h { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+81:     .card-t { margin:0; font-size:14px; font-weight:700; }
+82:     .view { display:none; }
+83:     .view.active { display:flex; flex-direction:column; gap:14px; }
+84:     .donut {
+85:       width:136px; height:136px; border-radius:50%; display:grid; place-items:center; position:relative; flex-shrink:0;
+86:     }
+87:     .donut::after { content:""; width:102px; height:102px; border-radius:50%; background:#081326; }
+88:     .donut-txt { position:absolute; z-index:2; text-align:center; }
+89:     .bar { height:6px; border-radius:999px; background:rgba(148,163,184,0.16); overflow:hidden; }
+90:     .bar > i { display:block; height:100%; }
+91:     .tbl-wrap { width:100%; overflow-x:auto; }
+--- lines 134-145 ---
+134:         </div>
+135:       </div>
+136:       <nav class="nav" id="nav">
+137:         <button class="active" data-tab="overview">Overview</button>
+138:         <button data-tab="endpoints">Endpoints &amp; Containment</button>
+139:         <button data-tab="honeytokens">Honeytokens &amp; Deception</button>
+140:         <button data-tab="drift">Behavioral Drift</button>
+141:         <button data-tab="events">Sysmon EID Inspector</button>
+142:         <button data-tab="lineage">Process Lineage</button>
+143:         <button data-tab="blindspot">Blind-Spot Audit</button>
+144:         <button data-tab="sigma">Sigma Rule Evaluator</button>
+145:         <button data-tab="chain">SHA-256 Chain &amp; Dossier</button>
+--- lines 135-146 ---
+135:       </div>
+136:       <nav class="nav" id="nav">
+137:         <button class="active" data-tab="overview">Overview</button>
+138:         <button data-tab="endpoints">Endpoints &amp; Containment</button>
+139:         <button data-tab="honeytokens">Honeytokens &amp; Deception</button>
+140:         <button data-tab="drift">Behavioral Drift</button>
+141:         <button data-tab="events">Sysmon EID Inspector</button>
+142:         <button data-tab="lineage">Process Lineage</button>
+143:         <button data-tab="blindspot">Blind-Spot Audit</button>
+144:         <button data-tab="sigma">Sigma Rule Evaluator</button>
+145:         <button data-tab="chain">SHA-256 Chain &amp; Dossier</button>
+146:       </nav>
+--- lines 136-147 ---
+136:       <nav class="nav" id="nav">
+137:         <button class="active" data-tab="overview">Overview</button>
+138:         <button data-tab="endpoints">Endpoints &amp; Containment</button>
+139:         <button data-tab="honeytokens">Honeytokens &amp; Deception</button>
+140:         <button data-tab="drift">Behavioral Drift</button>
+141:         <button data-tab="events">Sysmon EID Inspector</button>
+142:         <button data-tab="lineage">Process Lineage</button>
+143:         <button data-tab="blindspot">Blind-Spot Audit</button>
+144:         <button data-tab="sigma">Sigma Rule Evaluator</button>
+145:         <button data-tab="chain">SHA-256 Chain &amp; Dossier</button>
+146:       </nav>
+147:     </div>
+--- lines 137-148 ---
+137:         <button class="active" data-tab="overview">Overview</button>
+138:         <button data-tab="endpoints">Endpoints &amp; Containment</button>
+139:         <button data-tab="honeytokens">Honeytokens &amp; Deception</button>
+140:         <button data-tab="drift">Behavioral Drift</button>
+141:         <button data-tab="events">Sysmon EID Inspector</button>
+142:         <button data-tab="lineage">Process Lineage</button>
+143:         <button data-tab="blindspot">Blind-Spot Audit</button>
+144:         <button data-tab="sigma">Sigma Rule Evaluator</button>
+145:         <button data-tab="chain">SHA-256 Chain &amp; Dossier</button>
+146:       </nav>
+147:     </div>
+148:     <div>
+--- lines 138-149 ---
+138:         <button data-tab="endpoints">Endpoints &amp; Containment</button>
+139:         <button data-tab="honeytokens">Honeytokens &amp; Deception</button>
+140:         <button data-tab="drift">Behavioral Drift</button>
+141:         <button data-tab="events">Sysmon EID Inspector</button>
+142:         <button data-tab="lineage">Process Lineage</button>
+143:         <button data-tab="blindspot">Blind-Spot Audit</button>
+144:         <button data-tab="sigma">Sigma Rule Evaluator</button>
+145:         <button data-tab="chain">SHA-256 Chain &amp; Dossier</button>
+146:       </nav>
+147:     </div>
+148:     <div>
+149:       <div class="health">
+--- lines 139-150 ---
+139:         <button data-tab="honeytokens">Honeytokens &amp; Deception</button>
+140:         <button data-tab="drift">Behavioral Drift</button>
+141:         <button data-tab="events">Sysmon EID Inspector</button>
+142:         <button data-tab="lineage">Process Lineage</button>
+143:         <button data-tab="blindspot">Blind-Spot Audit</button>
+144:         <button data-tab="sigma">Sigma Rule Evaluator</button>
+145:         <button data-tab="chain">SHA-256 Chain &amp; Dossier</button>
+146:       </nav>
+147:     </div>
+148:     <div>
+149:       <div class="health">
+150:         <div style="color:#34d399;font-weight:700;font-size:13px;">System Healthy</div>
+--- lines 140-151 ---
+140:         <button data-tab="drift">Behavioral Drift</button>
+141:         <button data-tab="events">Sysmon EID Inspector</button>
+142:         <button data-tab="lineage">Process Lineage</button>
+143:         <button data-tab="blindspot">Blind-Spot Audit</button>
+144:         <button data-tab="sigma">Sigma Rule Evaluator</button>
+145:         <button data-tab="chain">SHA-256 Chain &amp; Dossier</button>
+146:       </nav>
+147:     </div>
+148:     <div>
+149:       <div class="health">
+150:         <div style="color:#34d399;font-weight:700;font-size:13px;">System Healthy</div>
+151:         <div style="font-size:11px;color:#a7f3d0;margin-top:3px;" id="api-mode">Mode: Checking API...</div>
+--- lines 141-152 ---
+141:         <button data-tab="events">Sysmon EID Inspector</button>
+142:         <button data-tab="lineage">Process Lineage</button>
+143:         <button data-tab="blindspot">Blind-Spot Audit</button>
+144:         <button data-tab="sigma">Sigma Rule Evaluator</button>
+145:         <button data-tab="chain">SHA-256 Chain &amp; Dossier</button>
+146:       </nav>
+147:     </div>
+148:     <div>
+149:       <div class="health">
+150:         <div style="color:#34d399;font-weight:700;font-size:13px;">System Healthy</div>
+151:         <div style="font-size:11px;color:#a7f3d0;margin-top:3px;" id="api-mode">Mode: Checking API...</div>
+152:       </div>
+--- lines 142-153 ---
+142:         <button data-tab="lineage">Process Lineage</button>
+143:         <button data-tab="blindspot">Blind-Spot Audit</button>
+144:         <button data-tab="sigma">Sigma Rule Evaluator</button>
+145:         <button data-tab="chain">SHA-256 Chain &amp; Dossier</button>
+146:       </nav>
+147:     </div>
+148:     <div>
+149:       <div class="health">
+150:         <div style="color:#34d399;font-weight:700;font-size:13px;">System Healthy</div>
+151:         <div style="font-size:11px;color:#a7f3d0;margin-top:3px;" id="api-mode">Mode: Checking API...</div>
+152:       </div>
+153:       <div style="text-align:center;font-size:11px;color:#64748b;margin-top:10px;">Windows Event Log & Sysmon Monitor</div>
+--- lines 347-358 ---
+347:     ]
+348:   };
+349: 
+350:   function openTab(t) {
+351:     state.tab = t;
+352:     document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+353:     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + t));
+354:   }
+355:   document.querySelectorAll("#nav button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+356:   document.querySelectorAll("[data-jump]").forEach(el => el.onclick = () => openTab(el.dataset.jump));
+357: 
+358:   const q = document.getElementById("q");
+--- lines 352-363 ---
+352:     document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+353:     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + t));
+354:   }
+355:   document.querySelectorAll("#nav button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+356:   document.querySelectorAll("[data-jump]").forEach(el => el.onclick = () => openTab(el.dataset.jump));
+357: 
+358:   const q = document.getElementById("q");
+359:   q.oninput = () => { state.q = q.value.trim().toLowerCase(); render(); };
+360:   window.addEventListener("keydown", e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k") { e.preventDefault(); q.focus(); } });
+361: 
+362:   function bindRows(elId, preId, rows, fmt) {
+363:     const el = document.getElementById(elId), pre = document.getElementById(preId);
+--- lines 353-364 ---
+353:     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + t));
+354:   }
+355:   document.querySelectorAll("#nav button").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+356:   document.querySelectorAll("[data-jump]").forEach(el => el.onclick = () => openTab(el.dataset.jump));
+357: 
+358:   const q = document.getElementById("q");
+359:   q.oninput = () => { state.q = q.value.trim().toLowerCase(); render(); };
+360:   window.addEventListener("keydown", e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k") { e.preventDefault(); q.focus(); } });
+361: 
+362:   function bindRows(elId, preId, rows, fmt) {
+363:     const el = document.getElementById(elId), pre = document.getElementById(preId);
+364:     const list = rows.filter(x => !state.q || JSON.stringify(x).toLowerCase().includes(state.q));

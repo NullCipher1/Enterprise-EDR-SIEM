@@ -330,7 +330,7 @@ function why(e) {
   if (!e) { $("why").innerHTML = ""; return; }
   const r = e.risk || { process_cmd_risk_score:0, risk_indicators:[] };
   $("why").innerHTML = `<div>${chip(e.severity)} <b>Rule:</b> ${esc(e.rule_id)}</div>
-    <div><b>MITRE ATT&amp;CK:</b> ${esc(e.technique)} ${esc(e.technique_name)} (${esc(e.tactic)})</div>
+    <div><b>MITRE ATT&amp;CK:</b> ${e.technique ? `${esc(e.technique)} ${esc(e.technique_name)} (${esc(e.tactic)})` : "No rule matched"}</div>
     <div><b>ML verdict:</b> ${esc(e.ml_verdict)} (${Math.round((e.ml_confidence||0)*100)}%)</div>
     <div><b>Command risk score:</b> ${Number(r.process_cmd_risk_score)}/100</div>
     <div class="bar"><i style="width:${Number(r.process_cmd_risk_score)}%;background:#f59e0b;"></i></div>
@@ -360,7 +360,7 @@ function render() {
   $("win-lbl").textContent = S.range === "all" ? "Latest 500" : "Last " + S.range;
   trend(list);
 
-  const rules = Object.values(list.reduce((m,e) => { const r = m[e.rule_id] ||= { id:e.rule_id, name:e.technique_name, mitre:e.technique, hits:0, example:e.command_line }; r.hits++; return m; }, {})).sort((a,b) => b.hits-a.hits);
+  const rules = Object.values(list.filter(e => e.rule_id !== "RULE-NONE").reduce((m,e) => { const r = m[e.rule_id] ||= { id:e.rule_id, name:e.technique_name, mitre:e.technique, hits:0, example:e.command_line }; r.hits++; return m; }, {})).sort((a,b) => b.hits-a.hits);
   $("top-vec").innerHTML = rules.slice(0,4).map(r => bar(`${r.mitre} ${r.name}`, r.hits, rules[0].hits, "#ef4444")).join("") || empty("No detections");
 
   const traps = list.filter(e => e.rule_id === "RULE-DECEPTION-001");
@@ -371,7 +371,7 @@ function render() {
     const recent = a.slice(0,10), older = a.slice(10);
     return { host, recent_high_risk_percent:rate(recent), earlier_high_risk_percent:older.length ? rate(older) : null, delta: older.length ? rate(recent)-rate(older) : null };
   });
-  const stories = groups.map(([host,a]) => ({ host, steps: a.slice().reverse().filter((e,i,s) => !i || e.tactic !== s[i-1].tactic).slice(-6).map(e => ({ time:e.timestamp, tactic:e.tactic, technique:e.technique, command:e.command_line })) }));
+  const stories = groups.map(([host,a]) => ({ host, steps: a.slice().reverse().filter(e => e.tactic).filter((e,i,s) => !i || e.tactic !== s[i-1].tactic).slice(-6).map(e => ({ time:e.timestamp, tactic:e.tactic, technique:e.technique, command:e.command_line })) }));
   const seen = count(list, e => e.event_id);
   const coverage = [[4624,"Successful logon"],[4625,"Failed logon"],[4688,"Process created"],[4720,"User created"],[1102,"Audit log cleared"],[7045,"Service installed"],[1,"Sysmon process create"],[3,"Sysmon network connection"],[11,"Sysmon file create"]]
     .map(([id,name]) => ({ id, name, events:seen[id]||0, status: seen[id] ? "SEEN" : id < 100 ? "NOT COLLECTED (Sysmon planned)" : "NO EVENTS YET" }));
@@ -397,8 +397,8 @@ function render() {
   const ids = ["ALL", ...Object.keys(seen)];
   $("eid-filters").innerHTML = ids.map(k => `<button class="btn ${S.eid === k ? "active" : ""}" data-e="${esc(k)}">${esc(k)}</button>`).join("");
   document.querySelectorAll("#eid-filters button").forEach(b => b.onclick = () => { S.eid = b.dataset.e; render(); });
-  rows("eid-list","eid-json",list.filter(e => S.eid === "ALL" || String(e.event_id) === S.eid).slice(0,60), e => `${chip(e.severity)} <b>[EID ${esc(e.event_id)}]</b> ${esc(e.hostname)} — ${esc(e.command_line)}`, why);
-  rows("lineage-list","lineage-json",stories, s => `<b>${esc(s.host)}</b><br/>${s.steps.map(x => esc(x.tactic)).join(" → ")}`);
+  rows("eid-list","eid-json",list.filter(e => S.eid === "ALL" || String(e.event_id) === S.eid).slice(0,60), e => `${chip(e.severity)} <b>[EID ${esc(e.event_id)}]</b> ${esc(e.hostname)} — ${esc(String(e.command_line).slice(0,110))}${String(e.command_line).length > 110 ? "…" : ""}`, why);
+  rows("lineage-list","lineage-json",stories, s => `<b>${esc(s.host)}</b><br/>${s.steps.map(x => esc(x.tactic)).join(" → ") || "No rule matched for this host"}`);
   rows("blind-list","blind-json",coverage, c => `<b>[EID ${c.id}]</b> ${c.name}: <b style="color:${c.events ? "#34d399" : "#fbbf24"};">${c.status}</b>`);
   rows("sigma-list","sigma-json",rules, r => `<b>${esc(r.id)}</b> ${esc(r.name)} (${esc(r.mitre)}) — <b>${r.hits} hits</b>`);
   rows("chain-list","chain-json",S.hosts, h => `<b>${esc(h.hostname)}</b><br/>Click to select, then press Verify`);

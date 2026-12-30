@@ -1,6 +1,7 @@
 import os
 import sys
 import asyncio
+import re
 import sqlite3
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -146,6 +147,10 @@ MITRE_ATTACK_DICT = {
     "T1059": "Command and Scripting Interpreter",
     "T1059.001": "Command and Scripting Interpreter: PowerShell",
     "T1003": "OS Credential Dumping",
+    "T1098": "Account Manipulation",
+    "T1053.005": "Scheduled Task",
+    "T1547.001": "Registry Run Keys",
+    "T1105": "Ingress Tool Transfer",
     "T1005": "Data from Local System (Honeytoken / Decoy Access)",
 }
 
@@ -155,25 +160,25 @@ def map_mitre_and_level(event: TelemetryEvent):
     if event.event_id == 1102:
         tech = "T1070.001"
         return "CRITICAL", 14, tech, MITRE_ATTACK_DICT[tech], "Defense Evasion", "RULE-255561"
-    if "wevtutil" in cmd and ("cl" in cmd or "clear-log" in cmd):
-        tech = "T1070.001"
-        return "CRITICAL", 14, tech, MITRE_ATTACK_DICT[tech], "Defense Evasion", "RULE-255562"
-    if "vssadmin" in cmd or "wmic shadowcopy" in cmd or "bcdedit" in cmd:
-        tech = "T1490"
-        return "CRITICAL", 14, tech, MITRE_ATTACK_DICT[tech], "Defense Evasion / Impact", "RULE-255563"
-    if "disable-realtimemonitoring" in cmd or "windefend" in cmd or "sc stop" in cmd:
-        tech = "T1562.001"
-        return "CRITICAL", 13, tech, MITRE_ATTACK_DICT[tech], "Defense Evasion", "RULE-255564"
-    if "mimikatz" in cmd:
-        tech = "T1003"
-        return "CRITICAL", 13, tech, MITRE_ATTACK_DICT[tech], "Credential Access", "RULE-255566"
-    suspicious_flags = "-enc" in cmd or "bypass" in cmd or "-windowstyle hidden" in cmd
-    if suspicious_flags and ("powershell" in cmd or "pwsh" in cmd):
-        tech = "T1059.001"
-        return "CRITICAL", 13, tech, MITRE_ATTACK_DICT[tech], "Execution", "RULE-255567"
-    if suspicious_flags:
-        tech = "T1218"
-        return "CRITICAL", 13, tech, MITRE_ATTACK_DICT[tech], "Defense Evasion / Execution", "RULE-255565"
+    ps = bool(re.search(r"\b(powershell|pwsh)\b", cmd))
+    # (pattern, severity, level, technique, tactic, rule)
+    rules = [
+        (r"mimikatz", "CRITICAL", 13, "T1003", "Credential Access", "RULE-255566"),
+        (r"\breg(\.exe)?\"?\s+save\s+hklm\\(sam|system|security)\b", "CRITICAL", 13, "T1003", "Credential Access", "RULE-255571"),
+        (r"\bwevtutil(\.exe)?\"?\s+(cl|clear-log)\s", "CRITICAL", 14, "T1070.001", "Defense Evasion", "RULE-255562"),
+        (r"\bvssadmin(\.exe)?\"?\s+(delete|resize)\s|\bshadowcopy\s+delete|\bbcdedit\b.*(recoveryenabled\s+no|ignoreallfailures)", "CRITICAL", 14, "T1490", "Impact", "RULE-255563"),
+        (r"disable-?realtimemonitoring|\b(sc|net)1?(\.exe)?\"?\s+(stop|delete|config)\s+windefend", "CRITICAL", 13, "T1562.001", "Defense Evasion", "RULE-255564"),
+        (r"\bnet1?(\.exe)?\"?\s+user\s.*/add\b", "HIGH", 11, "T1136.001", "Persistence", "RULE-255572"),
+        (r"\bnet1?(\.exe)?\"?\s+localgroup\s+administrators\s.*/add\b", "HIGH", 12, "T1098", "Privilege Escalation", "RULE-255573"),
+        (r"\bschtasks(\.exe)?\"?\s.*/create\b", "HIGH", 10, "T1053.005", "Persistence", "RULE-255574"),
+        (r"\breg(\.exe)?\"?\s+add\s.*\\currentversion\\run", "HIGH", 10, "T1547.001", "Persistence", "RULE-255575"),
+        (r"\bcertutil(\.exe)?\"?\s.*-(urlcache|decode)\b|\bbitsadmin(\.exe)?\"?\s.*/transfer\b", "HIGH", 10, "T1105", "Command and Control", "RULE-255576"),
+    ]
+    if ps:
+        rules.append((r"\s-(e|ec|en|enc[a-z]*)\s|\bbypass\b|-w(indowstyle)?\s+hidden|downloadstring|invoke-expression|\biex\b", "CRITICAL", 13, "T1059.001", "Execution", "RULE-255567"))
+    for pattern, severity, level, tech, tactic, rule_id in rules:
+        if re.search(pattern, cmd):
+            return severity, level, tech, MITRE_ATTACK_DICT[tech], tactic, rule_id
     if event.event_id == 4625:
         tech = "T1110"
         return "HIGH", 10, tech, MITRE_ATTACK_DICT[tech], "Credential Access", "RULE-255510"

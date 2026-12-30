@@ -178,8 +178,8 @@ def map_mitre_and_level(event: TelemetryEvent):
         tech = "T1078"
         return "INFO", 3, tech, MITRE_ATTACK_DICT[tech], "Initial Access", "RULE-255501"
 
-    tech = "T1059"
-    return "MEDIUM", 6, tech, MITRE_ATTACK_DICT[tech], "Execution", "RULE-255540"
+    # no rule matched: record it without claiming an ATT&CK technique
+    return "INFO", 3, "", "No rule matched", "", "RULE-NONE"
 
 
 def write_event_to_db(

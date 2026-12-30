@@ -17,7 +17,7 @@ from threat_intel.shodan_engine import enrich_ip_with_shodan  # noqa: E402
 from detection.correlation_engine import compute_process_command_risk, correlate_kill_chain  # noqa: E402
 from detection.deception_engine import detect_deception_activity  # noqa: E402
 from detection.behavioral_drift import compute_behavioral_drift  # noqa: E402
-from forensics.chain_of_custody import build_host_forensic_bundle, verify_tamper_chain  # noqa: E402
+from forensics.chain_of_custody import build_host_forensic_bundle, init_chain, seal_event, verify_tamper_chain  # noqa: E402
 from response.containment_engine import (  # noqa: E402
     init_containment_table,
     log_containment_action,
@@ -111,6 +111,7 @@ def init_db():
 
 
 init_db()
+init_chain(DB_NAME)
 
 
 # --- 4. Serve Frontend Dashboard ---
@@ -194,7 +195,7 @@ def write_event_to_db(
     ml_confidence: float,
 ):
     conn = sqlite3.connect(DB_NAME)
-    conn.execute(
+    inserted = conn.execute(
         """INSERT INTO events
            (timestamp, hostname, event_id, event_desc, process_path, command_line, source_ip,
             severity, level, technique, technique_name, tactic, rule_id, shodan_risk,
@@ -207,6 +208,7 @@ def write_event_to_db(
             ml_verdict, ml_confidence
         )
     )
+    seal_event(conn, inserted.lastrowid)
 
     cur = conn.cursor()
     cur.execute("SELECT status FROM agents WHERE hostname = ?", (event.hostname,))

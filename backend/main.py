@@ -144,6 +144,8 @@ MITRE_ATTACK_DICT = {
     "T1543.003": "Create or Modify System Process: Windows Service",
     "T1078": "Valid Accounts (Initial Access)",
     "T1059": "Command and Scripting Interpreter",
+    "T1059.001": "Command and Scripting Interpreter: PowerShell",
+    "T1003": "OS Credential Dumping",
     "T1005": "Data from Local System (Honeytoken / Decoy Access)",
 }
 
@@ -162,7 +164,14 @@ def map_mitre_and_level(event: TelemetryEvent):
     if "disable-realtimemonitoring" in cmd or "windefend" in cmd or "sc stop" in cmd:
         tech = "T1562.001"
         return "CRITICAL", 13, tech, MITRE_ATTACK_DICT[tech], "Defense Evasion", "RULE-255564"
-    if "-enc" in cmd or "bypass" in cmd or "mimikatz" in cmd or "-windowstyle hidden" in cmd:
+    if "mimikatz" in cmd:
+        tech = "T1003"
+        return "CRITICAL", 13, tech, MITRE_ATTACK_DICT[tech], "Credential Access", "RULE-255566"
+    suspicious_flags = "-enc" in cmd or "bypass" in cmd or "-windowstyle hidden" in cmd
+    if suspicious_flags and ("powershell" in cmd or "pwsh" in cmd):
+        tech = "T1059.001"
+        return "CRITICAL", 13, tech, MITRE_ATTACK_DICT[tech], "Execution", "RULE-255567"
+    if suspicious_flags:
         tech = "T1218"
         return "CRITICAL", 13, tech, MITRE_ATTACK_DICT[tech], "Defense Evasion / Execution", "RULE-255565"
     if event.event_id == 4625:

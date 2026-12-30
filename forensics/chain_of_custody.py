@@ -10,6 +10,42 @@ def compute_record_hash(payload: dict, prev_hash: str = "GENESIS") -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+FIELDS = (
+    "id, timestamp, hostname, event_id, event_desc, process_path, command_line, source_ip, "
+    "severity, level, technique, technique_name, tactic, rule_id, shodan_risk, ml_verdict, ml_confidence"
+)
+
+
+def seal_event(conn, row_id: int) -> None:
+    """Stores the event's hash at the moment it is saved, chained per host."""
+    cur = conn.cursor()
+    cur.row_factory = sqlite3.Row
+    ev = dict(cur.execute(f"SELECT {FIELDS} FROM events WHERE id = ?", (row_id,)).fetchone())
+    last = conn.execute(
+        "SELECT record_hash FROM event_hashes WHERE hostname = ? ORDER BY row_id DESC LIMIT 1",
+        (ev["hostname"],),
+    ).fetchone()
+    prev = last[0] if last else "GENESIS"
+    conn.execute(
+        "INSERT INTO event_hashes (row_id, hostname, prev_hash, record_hash) VALUES (?, ?, ?, ?)",
+        (row_id, ev["hostname"], prev, compute_record_hash(ev, prev)),
+    )
+
+
+def init_chain(db_path: str) -> None:
+    """Creates the hash table. Existing events are sealed once, only while the table is empty."""
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS event_hashes "
+        "(row_id INTEGER PRIMARY KEY, hostname TEXT, prev_hash TEXT, record_hash TEXT)"
+    )
+    if not conn.execute("SELECT 1 FROM event_hashes LIMIT 1").fetchone():
+        for (row_id,) in conn.execute("SELECT id FROM events ORDER BY id").fetchall():
+            seal_event(conn, row_id)
+    conn.commit()
+    conn.close()
+
+
 def build_host_forensic_bundle(db_path: str, hostname: str) -> dict:
     """
     Builds a tamper-evident forensic evidence bundle for a specific host,
@@ -33,6 +69,11 @@ def build_host_forensic_bundle(db_path: str, hostname: str) -> dict:
         (hostname,),
     ).fetchall()
 
+    stored = {
+        r["row_id"]: r
+        for r in conn.execute("SELECT * FROM event_hashes WHERE hostname = ?", (hostname,))
+    }
+
     containment_rows = []
     try:
         containment_rows = conn.execute(
@@ -46,17 +87,16 @@ def build_host_forensic_bundle(db_path: str, hostname: str) -> dict:
 
     conn.close()
 
-    prev_hash = "GENESIS"
     chained_events = []
     for row in event_rows:
         ev = dict(row)
-        ev_hash = compute_record_hash(ev, prev_hash)
-        ev["prev_hash"] = prev_hash
-        ev["record_sha256"] = ev_hash
+        saved = stored.pop(ev["id"], None)
+        ev["prev_hash"] = saved["prev_hash"] if saved else None
+        ev["record_sha256"] = saved["record_hash"] if saved else None
         chained_events.append(ev)
-        prev_hash = ev_hash
 
-    chain_head_hash = prev_hash
+    chain_head_hash = chained_events[-1]["record_sha256"] if chained_events else "GENESIS"
+    missing = sorted(stored)  # hashes whose event row has been deleted
 
     return {
         "generated_at": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
@@ -64,7 +104,8 @@ def build_host_forensic_bundle(db_path: str, hostname: str) -> dict:
         "agent_state": dict(agent_row) if agent_row else None,
         "integrity_verification": {
             "hash_algorithm": "SHA-256",
-            "chain_status": "VERIFIED_CHAIN",
+            "chain_status": "SEALED_AT_INGEST",
+            "deleted_event_ids": missing,
             "genesis_anchor": "GENESIS",
             "chain_head_sha256": chain_head_hash,
             "total_chained_events": len(chained_events),
@@ -128,6 +169,9 @@ def verify_tamper_chain(
 
         # Keep walking the chain using stored hash so downstream breakage is also visible
         expected_prev = actual_hash if actual_hash else recomputed_hash
+
+    for row_id in bundle["integrity_verification"]["deleted_event_ids"]:
+        tampered_findings.append({"event_row_id": row_id, "reason": "EVENT_DELETED"})
 
     is_tampered = len(tampered_findings) > 0
     return {
